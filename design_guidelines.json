@@ -1,0 +1,131 @@
+{
+  "theme": "Light",
+  "archetype": "1 (Organic & Earthy)",
+  "color_palette": {
+    "background": {
+      "primary": "#FFFFFF",
+      "secondary": "#FAFAFA",
+      "surface": "#FFFFFF",
+      "footer": "#4A3022"
+    },
+    "text": {
+      "primary": "#000000",
+      "secondary": "#333333",
+      "heading": "#9E2A2B",
+      "accent": "#D4AF37"
+    },
+    "border": {
+      "golden": "#D4AF37",
+      "golden_glow": "rgba(212, 175, 55, 0.4)"
+    },
+    "button": {
+      "primary_bg": "#9E2A2B",
+      "primary_text": "#FFFFFF",
+      "whatsapp_bg": "#25D366",
+      "whatsapp_text": "#FFFFFF"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Cormorant Garamond, serif",
+      "body": "Outfit, sans-serif"
+    },
+    "sizes": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-tight",
+      "h2": "text-3xl sm:text-4xl lg:text-5xl tracking-tight",
+      "h3": "text-xl sm:text-2xl",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm"
+    }
+  },
+  "spacing_and_layout": {
+    "container": "max-w-7xl mx-auto px-6 sm:px-8 lg:px-12",
+    "section_padding": "py-16 md:py-24",
+    "grid_gap": "gap-8 md:gap-12 lg:gap-16",
+    "card_padding": "p-6 md:p-8"
+  },
+  "components": {
+    "hero_banner": {
+      "description": "Full width banner image with overlay if text is present.",
+      "styles": "w-full h-auto object-cover max-h-[80vh]"
+    },
+    "product_section": {
+      "description": "Zig-zag layout (alternating image left/right). Images must have a golden border.",
+      "image_styles": "border-2 border-[#D4AF37] rounded-md shadow-lg",
+      "see_more": "text-[#D4AF37] font-semibold flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity uppercase tracking-wider",
+      "golden_line": "h-[1px] w-full bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent my-4"
+    },
+    "product_detail_view": {
+      "description": "Expanded view when 'See More' is clicked. Shows inner images (variants) for all except Indramala.",
+      "variant_image_container": "grid grid-cols-2 gap-4 mt-8",
+      "variant_image_styles": "border-2 border-[#D4AF37] rounded-md p-2"
+    },
+    "inquiry_now_button": {
+      "styles": "bg-[#9E2A2B] text-white px-8 py-3 rounded hover:bg-[#7A1E20] transition-colors font-medium mt-6 shadow-md inline-block text-center cursor-pointer"
+    },
+    "thank_you_modal": {
+      "styles": "fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm",
+      "content": "bg-white p-8 rounded-lg border-2 border-[#D4AF37] max-w-md w-full text-center relative",
+      "whatsapp_button": "bg-[#25D366] text-white px-6 py-3 rounded-full flex items-center justify-center gap-2 mx-auto mt-4 hover:bg-[#1EBE5D] transition-colors"
+    },
+    "floating_whatsapp": {
+      "styles": "fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-xl hover:scale-110 transition-transform cursor-pointer"
+    },
+    "footer": {
+      "styles": "bg-[#4A3022] text-white py-12 px-6",
+      "text_styles": "text-white/80 text-sm md:text-base leading-loose"
+    }
+  },
+  "media": {
+    "images": {
+      "logo": {
+        "url": "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png",
+        "description": "Rudralife Logo"
+      },
+      "banner": {
+        "url": "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/hpl2r76h_IMG_3659.jpeg",
+        "description": "Hero Banner Image"
+      },
+      "products": {
+        "21_mukhi": {
+          "url": "https://images.unsplash.com/photo-1634867458242-5ce026e688aa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwzfHxzcGlyaXR1YWwlMjB3b29kZW4lMjBiZWFkJTIwamV3ZWxyeXxlbnwwfHx8fDE3ODA5MzA4NTZ8MA&ixlib=rb-4.1.0&q=85",
+          "description": "21 Mukhi Rudraksha Placeholder"
+        },
+        "indramala": {
+          "url": "https://images.unsplash.com/photo-1510229955695-588e1612a69b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHw0fHxzcGlyaXR1YWwlMjB3b29kZW4lMjBiZWFkJTIwamV3ZWxyeXxlbnwwfHx8fDE3ODA5MzA4NTZ8MA&ixlib=rb-4.1.0&q=85",
+          "description": "Indramala Placeholder"
+        },
+        "22_mukhi": {
+          "url": "https://images.unsplash.com/photo-1523252012848-c22188792c27?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwxfHxzcGlyaXR1YWwlMjB3b29kZW4lMjBiZWFkJTIwamV3ZWxyeXxlbnwwfHx8fDE3ODA5MzA4NTZ8MA&ixlib=rb-4.1.0&q=85",
+          "description": "22 Mukhi Rudraksha Placeholder"
+        },
+        "variant_1": {
+          "url": "https://images.unsplash.com/photo-1613274146063-8930e164c743?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwyfHxzcGlyaXR1YWwlMjB3b29kZW4lMjBiZWFkJTIwamV3ZWxyeXxlbnwwfHx8fDE3ODA5MzA4NTZ8MA&ixlib=rb-4.1.0&q=85",
+          "description": "Inner variant 1"
+        },
+        "variant_2": {
+          "url": "https://images.unsplash.com/photo-1634867458242-5ce026e688aa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwyfHxoaW5kdSUyMG1lZGl0YXRpb24lMjBiZWFkc3xlbnwwfHx8fDE3ODA5MzA4NTZ8MA&ixlib=rb-4.1.0&q=85",
+          "description": "Inner variant 2"
+        }
+      }
+    }
+  },
+  "interactions": {
+    "hover_effects": "Buttons and links should have a slight opacity change or background color shift. Images should have a subtle transform scale effect on hover.",
+    "modals": "Thank you modal should fade in and scale up gently."
+  },
+  "instructions_to_main_agent": [
+    "Build the frontend as a React (Vite/Next) app with Tailwind CSS.",
+    "Implement the landing page with a hero banner using the provided banner image URL.",
+    "Create a zig-zag layout for products (21 Mukhi, Indramala, 22 Mukhi to 29 Mukhi) alternating image and text (left/right).",
+    "For each product, include a 'See More' text button with a glowing golden line below it. Clicking it should reveal the expanded details.",
+    "Inside the expanded view, display the main product info, plus 2 smaller variant images for all products EXCEPT Indramala (which has no inner variants).",
+    "Include an 'Inquiry Now' button in the expanded product details. When clicked, it should open a Thank You modal/page.",
+    "The Thank You modal must say 'Namaste' and 'Thank You', provide a WhatsApp contact button, and include a pointing finger graphic/emoji with text like 'Do you want a recommendation? Do you like this product? Contact our recommender here'.",
+    "Add a global floating WhatsApp button at the bottom right corner.",
+    "Create a brown footer containing the address, timings (Mon-Sat 10:00 to 6:00), telephone, social media buttons (Facebook, LinkedIn, YouTube, Instagram), website link, and info@rudralife.com.",
+    "Implement an Admin backend (Fullstack) with login (ID/Password). The backend must allow editing of the product content, images, and the layout alignment (left/right). Use standard Express/FastAPI + React setup or Next.js server actions.",
+    "Ensure all text is black, background is white, and headings are the specified red-jambli/peach color (#9E2A2B). Images must have a golden border.",
+    "All interactive elements MUST have `data-testid` attributes."
+  ]
+}
