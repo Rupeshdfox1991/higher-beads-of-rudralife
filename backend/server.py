@@ -35,10 +35,10 @@ JWT_ALGORITHM = "HS256"
 DEFAULT_ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
 DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 
-BANNER_URL = "https://customer-assets.emergentagent.com/job_sweet-kowalevski-5/artifacts/x3u4yi0p_Bhavin%20banner.jpg.jpeg"
+BANNER_URL = "https://customer-assets.emergentagent.com/job_sweet-kowalevski-5/artifacts/ez6ll2n7_1920%20x%20720%20Rare%20Beads%20website%20Banner%2002%20copy.jpg%20%281%29.jpeg"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "options-upload-v3"
+DATA_VERSION = "hero-mobile-admin-v4"
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 

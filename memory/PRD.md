@@ -40,3 +40,11 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 ### P2
 - Add SEO metadata and schema.
 - Add option reordering controls.
+
+
+## Latest Refinements
+- Hero text reduced for premium mobile fit.
+- Product mobile order forced to title, image, content/options/inquiry.
+- Option click changes Rare Collection number based on selected option.
+- Admin login fields are blank and editor remains hidden until password login.
+- Admin product list and options now show current image previews.
