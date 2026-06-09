@@ -3,7 +3,7 @@ import "@/App.css";
 import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import useSWR from "swr";
-import { ArrowRight, ChevronLeft, Edit3, Eye, Facebook, Globe2, Instagram, Linkedin, LogOut, Mail, Menu, Phone, Save, ShieldCheck, Sparkles, Youtube } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Edit3, Eye, Facebook, Globe2, Instagram, Linkedin, LogOut, Mail, Menu, Phone, Save, ShieldCheck, Sparkles, Upload, Youtube } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -42,10 +42,11 @@ const InquiryModal = ({ product, settings, onClose }) => {
       <div className="thank-card" data-testid="thank-you-card">
         <button className="modal-close" data-testid="thank-you-close-button" onClick={onClose}>×</button>
         <div className="om-mark" data-testid="thank-you-om">ॐ</div>
+        <img className="thank-logo" src={settings?.logo_url} alt="Rudralife" data-testid="thank-you-logo" />
         <p className="eyebrow" data-testid="thank-you-namaste">Namaste</p>
         <h2 data-testid="thank-you-title">Thank You</h2>
         <p data-testid="thank-you-message">
-          You selected <strong>{product.title}</strong>. If you like this product, you can ask questions, request a recommendation, or discuss purchase guidance with our recommender.
+          You selected <strong>{product.title}</strong>. If you like this bead, you can ask questions, request a recommendation, or discuss purchase guidance with our recommender.
         </p>
         <div className="pointing" data-testid="whatsapp-finger">👇 Tap the WhatsApp button below</div>
         <a className="whatsapp-cta" data-testid="thank-you-whatsapp-button" href={whatsappLink(settings?.whatsapp_number, `Namaste Rudralife, I like ${product.title}. Please guide me.`)} target="_blank" rel="noreferrer">
@@ -72,31 +73,76 @@ const Hero = ({ settings }) => (
   <section className="hero" data-testid="hero-section">
     <img src={settings?.banner_url} alt="Rudralife Higher Mukhi Rare Collection" data-testid="hero-banner-image" />
     <div className="hero-overlay" data-testid="hero-content">
-      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={18} /> Higher Mukhi Rare Collection</div>
-      <h1 data-testid="hero-title">Rudralife Rare Collection</h1>
+      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={18} /> Rudralife Sacred Collection</div>
+      <h1 data-testid="hero-title"><span>Higher Mukhi of Rudralife</span><span>Rare Collection</span></h1>
       <p data-testid="hero-subtitle">From 21 Mukhi to 29 Mukhi — a premium, guided and enquiry-focused sacred collection.</p>
       <a href="#collection" className="hero-button" data-testid="hero-collection-button">Explore Collection <ArrowRight size={18} /></a>
     </div>
   </section>
 );
 
-const ProductSection = ({ product, index }) => {
+const ProductSection = ({ product, index, settings }) => {
   const imageFirst = product.alignment === "image-left";
+  const [activeIndex, setActiveIndex] = useState(0);
+  const isIndra = product.slug === "indramala";
+  const activeOption = !isIndra && product.variants?.length ? product.variants[activeIndex] : null;
+  const displayImage = activeOption?.image_url || product.image_url;
+  const displayTitle = activeOption && product.variants.length > 1 ? activeOption.title : product.subtitle;
+  const displaySummary = activeOption?.short_content || product.summary;
+  const switchOption = (optionIndex) => {
+    setActiveIndex(optionIndex);
+  };
   return (
     <section className="product-section" data-testid={`product-section-${product.slug}`}>
       <h2 className="section-title" data-testid={`product-title-${product.slug}`}>{product.title}</h2>
       <div className={`product-row ${!imageFirst ? "reverse" : ""}`} data-testid={`product-row-${product.slug}`}>
-        <ProductImage src={product.image_url} alt={product.title} testId={`product-image-${product.slug}`} />
-        <div className="product-copy" data-testid={`product-content-${product.slug}`}>
+        <div className="option-visual-shell" key={`${product.slug}-${activeIndex}-image`} data-testid={`option-visual-${product.slug}`}>
+          <ProductImage src={displayImage} alt={displayTitle} testId={`product-image-${product.slug}`} />
+        </div>
+        <div className="product-copy option-copy-shell" key={`${product.slug}-${activeIndex}-copy`} data-testid={`product-content-${product.slug}`}>
           <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>Rare Collection 0{index + 1}</p>
-          <h3 data-testid={`product-subtitle-${product.slug}`}>{product.subtitle}</h3>
-          <p data-testid={`product-summary-${product.slug}`}>{product.summary}</p>
-          <Link className="see-more" data-testid={`see-more-button-${product.slug}`} to={`/collection/${product.slug}`}>
-            <span className="gold-line" /> See More <ArrowRight size={18} />
-          </Link>
+          <h3 data-testid={`product-subtitle-${product.slug}`}>{displayTitle}</h3>
+          <p data-testid={`product-summary-${product.slug}`}>{displaySummary}</p>
+          {isIndra ? (
+            <Link className="see-more" data-testid={`see-more-button-${product.slug}`} to={`/collection/${product.slug}`}>
+              <span className="gold-line" /> See More <ArrowRight size={18} />
+            </Link>
+          ) : (
+            <>
+              {product.variants?.length > 1 && (
+                <div className="option-buttons" data-testid={`option-buttons-${product.slug}`}>
+                  {product.variants.map((variant, optionIndex) => (
+                    <button key={variant.id || variant.title} className={activeIndex === optionIndex ? "active" : ""} data-testid={`option-button-${product.slug}-${optionIndex}`} onClick={() => switchOption(optionIndex)}>
+                      Option {String.fromCharCode(65 + optionIndex)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button className="inquiry-button inline-inquiry" data-testid={`inquiry-button-${product.slug}`} onClick={() => window.dispatchEvent(new CustomEvent("open-inquiry", { detail: { title: product.variants?.length > 1 ? displayTitle : product.title } }))}>Inquiry Now</button>
+            </>
+          )}
         </div>
       </div>
     </section>
+  );
+};
+
+const IndraCarousel = ({ product }) => {
+  const slides = product.variants?.length ? product.variants : [{ title: product.title, image_url: product.image_url, short_content: product.summary }];
+  const [slideIndex, setSlideIndex] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setSlideIndex((current) => (current + 1) % slides.length), 2000);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+  const go = (direction) => setSlideIndex((current) => (current + direction + slides.length) % slides.length);
+  const slide = slides[slideIndex];
+  return (
+    <div className="indra-carousel" data-testid="indra-carousel">
+      <button className="carousel-arrow left" data-testid="indra-carousel-prev" onClick={() => go(-1)}><ChevronLeft size={24} /></button>
+      <img key={slide.image_url} src={slide.image_url} alt={slide.title} data-testid="indra-carousel-image" />
+      <button className="carousel-arrow right" data-testid="indra-carousel-next" onClick={() => go(1)}><ChevronRight size={24} /></button>
+      <div className="carousel-caption" data-testid="indra-carousel-caption">{slide.title}</div>
+    </div>
   );
 };
 
@@ -133,7 +179,7 @@ const ProductDetailPage = () => {
 
       <main className="detail-content-wrap" data-testid="detail-content-wrap">
         <div className="detail-grid detail-main-grid" data-testid={`detail-grid-${product.slug}`}>
-          <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />
+          {product.slug === "indramala" ? <IndraCarousel product={product} /> : <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />}
           <div className="detail-copy" data-testid={`detail-content-${product.slug}`}>
             <p className="eyebrow" data-testid={`detail-certified-${product.slug}`}>Lab-Certified • Expert Guided • Rare Selection</p>
             <h2 data-testid={`detail-heading-${product.slug}`}>About {product.title}</h2>
@@ -205,6 +251,13 @@ const Footer = ({ settings }) => (
 
 const Home = () => {
   const { data: site } = useSWR(`${API}/site`, fetcher);
+  const [inquiryProduct, setInquiryProduct] = useState(null);
+
+  useEffect(() => {
+    const handler = (event) => setInquiryProduct(event.detail || { title: "Selected bead" });
+    window.addEventListener("open-inquiry", handler);
+    return () => window.removeEventListener("open-inquiry", handler);
+  }, []);
 
   if (!site) return <LoadingState />;
 
@@ -219,20 +272,23 @@ const Home = () => {
           <p data-testid="collection-description">Each product opens into a dedicated detail page with a complete description, sacred association, benefits, inner product options and inquiry guidance.</p>
         </div>
         {site.products.map((product, index) => (
-          <ProductSection key={product.slug} product={product} index={index} />
+          <ProductSection key={product.slug} product={product} index={index} settings={site.settings} />
         ))}
       </main>
       <Footer settings={site.settings} />
       <a className="floating-whatsapp" data-testid="floating-whatsapp-button" href={whatsappLink(site.settings?.whatsapp_number)} target="_blank" rel="noreferrer">☘ WhatsApp</a>
+      <InquiryModal product={inquiryProduct} settings={site.settings} onClose={() => setInquiryProduct(null)} />
     </div>
   );
 };
 
 const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", image_url: "", short_content: "" });
 
+const toAbsoluteUrl = (url) => url?.startsWith("/api/") ? `${BACKEND_URL}${url}` : url;
+
 const AdminPage = () => {
   const navigate = useNavigate();
-  const [token, setToken] = useState(localStorage.getItem("rudralife_admin_token") || "");
+  const [token, setToken] = useState("");
   const [email, setEmail] = useState("admin@rudralife.com");
   const [password, setPassword] = useState("Rudra@12345");
   const { data: site, mutate } = useSWR(`${API}/site`, fetcher);
@@ -240,13 +296,13 @@ const AdminPage = () => {
   const [message, setMessage] = useState("");
 
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+  const isLoggedIn = Boolean(token);
   const selectedProduct = site?.products?.find((item) => item.slug === selectedSlug) || site?.products?.[0];
 
   const login = async (event) => {
     event.preventDefault();
     try {
       const response = await axios.post(`${API}/admin/login`, { email, password });
-      localStorage.setItem("rudralife_admin_token", response.data.token);
       setToken(response.data.token);
       setMessage("Admin login successful.");
     } catch (error) {
@@ -265,6 +321,10 @@ const AdminPage = () => {
     const variants = [...(selectedProduct.variants || [])];
     variants[variantIndex] = { ...variants[variantIndex], [field]: value };
     updateSelected("variants", variants);
+  };
+
+  const removeVariant = (variantIndex) => {
+    updateSelected("variants", (selectedProduct.variants || []).filter((_, index) => index !== variantIndex));
   };
 
   const saveProduct = async () => {
@@ -302,24 +362,47 @@ const AdminPage = () => {
   };
 
   const logout = () => {
-    localStorage.removeItem("rudralife_admin_token");
     setToken("");
     setMessage("Logged out.");
   };
 
+  const uploadImage = async (file, onUrl) => {
+    if (!file) return;
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await axios.post(`${API}/admin/upload`, formData, { headers });
+      onUrl(toAbsoluteUrl(response.data.url));
+      setMessage("Image uploaded. Click Save to publish changes.");
+    } catch (error) {
+      setMessage("Image upload failed. Please login first and upload an image file.");
+    }
+  };
+
   if (!site) return <LoadingState />;
+
+  if (!isLoggedIn) {
+    return (
+      <div className="admin-login-page" data-testid="admin-login-page">
+        <form className="admin-login-card" data-testid="admin-login-form" onSubmit={login}>
+          <ShieldCheck size={34} />
+          <h1 data-testid="admin-login-title">Rudralife Backend Login</h1>
+          <p data-testid="admin-login-help">Enter ID and password to open the page editor.</p>
+          <input data-testid="admin-email-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin Email" />
+          <input data-testid="admin-password-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
+          <button data-testid="admin-login-button" type="submit"><Menu size={16} /> Login</button>
+          {message && <div className="admin-message" data-testid="admin-message">{message}</div>}
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-page" data-testid="admin-page">
       <aside className="admin-sidebar" data-testid="admin-sidebar">
         <button className="admin-home" data-testid="admin-preview-button" onClick={() => navigate("/")}><Eye size={17} /> View Landing Page</button>
         <h1 data-testid="admin-title"><ShieldCheck size={24} /> Rudralife Admin</h1>
-        <p data-testid="admin-credential-note">Demo ID: admin@rudralife.com / Rudra@12345</p>
-        <form className="login-box" data-testid="admin-login-form" onSubmit={login}>
-          <input data-testid="admin-email-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin Email" />
-          <input data-testid="admin-password-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
-          <button data-testid="admin-login-button" type="submit"><Menu size={16} /> Login</button>
-        </form>
+        <p data-testid="admin-credential-note">Logged in as {email}</p>
         <button className="logout" data-testid="admin-logout-button" onClick={logout}><LogOut size={16} /> Logout</button>
         {message && <div className="admin-message" data-testid="admin-message">{message}</div>}
         <div className="product-list" data-testid="admin-product-list">
@@ -332,6 +415,12 @@ const AdminPage = () => {
       </aside>
 
       <main className="admin-editor" data-testid="admin-editor">
+        <section className="editor-card image-guide-card" data-testid="image-guide-card">
+          <h2 data-testid="image-guide-title">Recommended Image Sizes</h2>
+          <p data-testid="image-guide-banner">Banner: 1920 × 1080 px or 1920 × 1200 px, JPG/PNG, keep main subject center-right.</p>
+          <p data-testid="image-guide-product">Product photos: 1200 × 900 px or 1600 × 1200 px, JPG/PNG, clean background, bead centered.</p>
+          <p data-testid="image-guide-mobile">Mobile safe area: keep important bead/details in the center 70% of the image.</p>
+        </section>
         <section className="editor-card" data-testid="settings-editor-card">
           <h2 data-testid="settings-title">Common Settings</h2>
           {[
@@ -339,6 +428,7 @@ const AdminPage = () => {
           ].map(([field, label]) => (
             <label key={field} data-testid={`settings-label-${field}`}>{label}
               <input data-testid={`settings-input-${field}`} value={site.settings?.[field] || ""} onChange={(e) => mutate((current) => ({ ...current, settings: { ...current.settings, [field]: e.target.value } }), false)} />
+              {(field === "banner_url" || field === "logo_url") && <span className="upload-inline" data-testid={`settings-upload-wrapper-${field}`}><Upload size={15} /> Upload from folder<input data-testid={`settings-upload-input-${field}`} type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => mutate((current) => ({ ...current, settings: { ...current.settings, [field]: url } }), false))} /></span>}
             </label>
           ))}
           <button className="save-button" data-testid="settings-save-button" onClick={saveSettings}><Save size={17} /> Save Settings</button>
@@ -350,6 +440,7 @@ const AdminPage = () => {
             <label data-testid="product-title-label">Title<input data-testid="product-title-input" value={selectedProduct.title} onChange={(e) => updateSelected("title", e.target.value)} /></label>
             <label data-testid="product-subtitle-label">Subtitle<input data-testid="product-subtitle-input" value={selectedProduct.subtitle} onChange={(e) => updateSelected("subtitle", e.target.value)} /></label>
             <label data-testid="product-image-label">Image URL<input data-testid="product-image-input" value={selectedProduct.image_url} onChange={(e) => updateSelected("image_url", e.target.value)} /></label>
+            <label data-testid="product-image-upload-label">Upload Main Image<input data-testid="product-image-upload-input" type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateSelected("image_url", url))} /></label>
             <label data-testid="product-summary-label">Short Content<textarea data-testid="product-summary-input" value={selectedProduct.summary} onChange={(e) => updateSelected("summary", e.target.value)} /></label>
             <label data-testid="product-full-content-label">Full Content<textarea data-testid="product-full-content-input" value={selectedProduct.full_content} onChange={(e) => updateSelected("full_content", e.target.value)} /></label>
             <label data-testid="product-deity-title-label">Sacred Association Title<input data-testid="product-deity-title-input" value={selectedProduct.deity_title || ""} onChange={(e) => updateSelected("deity_title", e.target.value)} /></label>
@@ -364,16 +455,18 @@ const AdminPage = () => {
             <label className="check-line" data-testid="product-show-variants-label">
               <input data-testid="product-show-variants-checkbox" type="checkbox" checked={selectedProduct.show_variants} onChange={(e) => updateSelected("show_variants", e.target.checked)} /> Show inner two photos
             </label>
-            {selectedProduct.show_variants && (
+            {(selectedProduct.show_variants || selectedProduct.slug === "indramala") && (
               <div className="variant-editor" data-testid="variant-editor">
                 <div className="variant-editor-head" data-testid="variant-editor-head">
-                  <h3 data-testid="variant-editor-title">Inner Photos</h3>
-                  <button data-testid="variant-add-button" onClick={() => updateSelected("variants", [...(selectedProduct.variants || []), emptyVariant()])}>Add Photo</button>
+                  <h3 data-testid="variant-editor-title">Options / Carousel Images</h3>
+                  <button data-testid="variant-add-button" onClick={() => updateSelected("variants", [...(selectedProduct.variants || []), emptyVariant()])}>Add Option</button>
                 </div>
                 {(selectedProduct.variants || []).map((variant, index) => (
                   <div className="variant-edit-row" key={variant.id || index} data-testid={`variant-edit-row-${index}`}>
                     <input data-testid={`variant-title-input-${index}`} placeholder="Variant title" value={variant.title} onChange={(e) => updateVariant(index, "title", e.target.value)} />
                     <input data-testid={`variant-image-input-${index}`} placeholder="Image URL" value={variant.image_url} onChange={(e) => updateVariant(index, "image_url", e.target.value)} />
+                    <label className="mini-upload" data-testid={`variant-upload-label-${index}`}><Upload size={15} /> Upload Image<input data-testid={`variant-upload-input-${index}`} type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateVariant(index, "image_url", url))} /></label>
+                    <button className="remove-option" data-testid={`variant-remove-button-${index}`} onClick={() => removeVariant(index)}>Remove Option</button>
                     <textarea data-testid={`variant-content-input-${index}`} placeholder="Short content" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
                   </div>
                 ))}

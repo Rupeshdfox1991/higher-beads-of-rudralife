@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header, UploadFile, File
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -8,6 +9,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional, Literal
 import uuid
+import shutil
 from datetime import datetime, timezone, timedelta
 from passlib.context import CryptContext
 from jose import jwt, JWTError
@@ -33,10 +35,12 @@ JWT_ALGORITHM = "HS256"
 DEFAULT_ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
 DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 
-BANNER_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/hpl2r76h_IMG_3659.jpeg"
+BANNER_URL = "https://customer-assets.emergentagent.com/job_sweet-kowalevski-5/artifacts/x3u4yi0p_Bhavin%20banner.jpg.jpeg"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "english-detail-page-v2"
+DATA_VERSION = "options-upload-v3"
+UPLOAD_DIR = ROOT_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
 
 RUDRA_IMAGES = {
     "21": "https://rudralife.com/rudraksha-recommendation/images/rudraksha/21-Mukhi-Rudraksha.jpg",
@@ -64,6 +68,10 @@ class Variant(BaseModel):
     title: str
     image_url: str
     short_content: str
+
+
+def option_label(index: int) -> str:
+    return f"Option {chr(65 + index)}"
 
 
 class Product(BaseModel):
@@ -147,13 +155,38 @@ def create_products() -> List[Product]:
         ("29-mukhi", 10, "29 Mukhi Rudraksha", "For Supreme Rarity & Bespoke Recommendation", RUDRA_IMAGES["21"], "The top rare collection listing for private enquiry and curated recommendation.", "The 29 Mukhi Rudraksha is presented as the pinnacle of this rare collection page. It should feel bespoke, discreet and extraordinary. The page gives enough information to inspire enquiry while leaving final selection, authenticity, price and recommendation for a personal conversation with Rudralife’s team.", "Supreme Rare Energy — Bespoke Guidance", "As the final product in this sequence, the 29 Mukhi is best framed as a supreme rare-energy bead requiring respectful handling and expert-led recommendation. Its divine association can be finalised by Rudralife based on the lineage and product documentation used for the actual bead.", ["Top-tier rare collection product for serious buyers", "Best suited for private, expert-led consultation", "Allows bespoke details like diamonds, gold and certification", "Creates a premium endpoint for the landing page journey"]),
     ]
     products = []
+    option_counts = {
+        "21-mukhi": 4,
+        "22-mukhi": 1,
+        "23-mukhi": 2,
+        "24-mukhi": 1,
+        "25-mukhi": 2,
+        "26-mukhi": 1,
+        "27-mukhi": 1,
+        "28-mukhi": 1,
+        "29-mukhi": 1,
+    }
+    option_images = [RUDRA_IMAGES["21"], RUDRA_IMAGES["variant_a"], RUDRA_IMAGES["variant_b"], RUDRA_IMAGES["mala"]]
     for slug, order, title, subtitle, image_url, summary, full_content, deity_title, deity_content, benefits in base:
         alignment = "image-left" if order % 2 == 1 else "image-right"
         show_variants = slug != "indramala"
-        variants = [] if not show_variants else [
-            Variant(title=f"{title} — Gold & Diamond Setting", image_url=RUDRA_IMAGES["variant_a"], short_content="Premium setting option for clients who want a refined jewellery presentation with certification notes."),
-            Variant(title=f"{title} — Collector Selection", image_url=RUDRA_IMAGES["variant_b"], short_content="Second private selection for comparison, expert recommendation and high-value enquiry."),
-        ]
+        if slug == "indramala":
+            variants = [
+                Variant(title="Indra Mala — Royal Full View", image_url=RUDRA_IMAGES["indra"], short_content="Full mala presentation for a premium sacred collection experience."),
+                Variant(title="Indra Mala — Gold Collection View", image_url=RUDRA_IMAGES["variant_a"], short_content="Alternate gallery image for gold-bordered visual display."),
+                Variant(title="Indra Mala — Collector Detail", image_url=RUDRA_IMAGES["variant_b"], short_content="Detail view for private enquiry and recommendation."),
+                Variant(title="Indra Mala — Sacred Arrangement", image_url=RUDRA_IMAGES["mala"], short_content="Additional carousel image for the Indra Mala detail page."),
+            ]
+        else:
+            count = option_counts.get(slug, 1)
+            variants = [
+                Variant(
+                    title=f"{option_label(i)} — {title}",
+                    image_url=option_images[i % len(option_images)],
+                    short_content=f"{option_label(i)} for {title}: a distinct rare-collection presentation with its own photograph, content note, setting details and enquiry-ready description. This can be fully edited from the admin panel.",
+                )
+                for i in range(count)
+            ]
         products.append(Product(slug=slug, order=order, title=title, subtitle=subtitle, image_url=image_url, summary=summary, full_content=full_content, deity_title=deity_title, deity_content=deity_content, benefits=benefits, alignment=alignment, show_variants=show_variants, variants=variants))
     return products
 
@@ -177,7 +210,7 @@ async def seed_data():
         settings_doc["data_version"] = DATA_VERSION
         await db.settings.insert_one(settings_doc)
     elif settings.get("data_version") != DATA_VERSION:
-        await db.settings.update_one({"type": "site"}, {"$set": {"data_version": DATA_VERSION}})
+        await db.settings.update_one({"type": "site"}, {"$set": {"data_version": DATA_VERSION, "banner_url": BANNER_URL}})
 
 
 def create_token(email: str) -> str:
@@ -254,6 +287,26 @@ async def update_settings(payload: SiteSettings, admin=Depends(require_admin)):
     doc["updated_at"] = datetime.now(timezone.utc).isoformat()
     await db.settings.update_one({"type": "site"}, {"$set": doc}, upsert=True)
     return SiteSettings(**doc)
+
+
+@api_router.post("/admin/upload")
+async def upload_image(file: UploadFile = File(...), admin=Depends(require_admin)):
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Only image uploads are allowed")
+    suffix = Path(file.filename or "image").suffix.lower() or ".jpg"
+    safe_name = f"{uuid.uuid4()}{suffix}"
+    destination = UPLOAD_DIR / safe_name
+    with destination.open("wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    return {"url": f"/api/uploads/{safe_name}", "filename": safe_name}
+
+
+@api_router.get("/uploads/{filename}")
+async def get_uploaded_image(filename: str):
+    path = UPLOAD_DIR / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Image not found")
+    return FileResponse(path)
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
