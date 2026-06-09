@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, Link, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import useSWR from "swr";
 import { ArrowRight, ChevronLeft, Edit3, Eye, Facebook, Globe2, Instagram, Linkedin, LogOut, Mail, Menu, Phone, Save, ShieldCheck, Sparkles, Youtube } from "lucide-react";
@@ -9,13 +9,23 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 const fetcher = (url) => axios.get(url).then((response) => response.data);
 
+const ADMIN_PATH = "/rudralife-backend-control";
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
+
 const whatsappLink = (number, text = "Namaste Rudralife, I want guidance for Higher Mukhi Rare Collection.") =>
   `https://wa.me/${String(number || "917208819922").replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 
 const LoadingState = () => (
   <div className="loading-state" data-testid="loading-state">
     <div className="loading-bead" />
-    <p data-testid="loading-text">Rare Collection तैयार हो रहा है...</p>
+    <p data-testid="loading-text">Preparing the Rare Collection...</p>
   </div>
 );
 
@@ -35,11 +45,11 @@ const InquiryModal = ({ product, settings, onClose }) => {
         <p className="eyebrow" data-testid="thank-you-namaste">Namaste</p>
         <h2 data-testid="thank-you-title">Thank You</h2>
         <p data-testid="thank-you-message">
-          आपको <strong>{product.title}</strong> पसंद आया। क्या आप recommendation चाहते हैं या product के बारे में पूछना/खरीदना चाहते हैं?
+          You selected <strong>{product.title}</strong>. If you like this product, you can ask questions, request a recommendation, or discuss purchase guidance with our recommender.
         </p>
-        <div className="pointing" data-testid="whatsapp-finger">👇 WhatsApp button पर tap करें</div>
+        <div className="pointing" data-testid="whatsapp-finger">👇 Tap the WhatsApp button below</div>
         <a className="whatsapp-cta" data-testid="thank-you-whatsapp-button" href={whatsappLink(settings?.whatsapp_number, `Namaste Rudralife, I like ${product.title}. Please guide me.`)} target="_blank" rel="noreferrer">
-          WhatsApp पर Recommender से बात करें
+          Speak with our Recommender on WhatsApp
         </a>
       </div>
     </div>
@@ -54,9 +64,7 @@ const Header = ({ settings }) => (
     <nav className="desktop-nav" data-testid="desktop-navigation">
       <a href="#collection" data-testid="nav-collection-link">Rare Collection</a>
       <a href="#footer" data-testid="nav-contact-link">Contact</a>
-      <Link to="/admin" data-testid="nav-admin-link">Admin</Link>
     </nav>
-    <a className="header-whatsapp" data-testid="header-whatsapp-button" href={whatsappLink(settings?.whatsapp_number)} target="_blank" rel="noreferrer">WhatsApp</a>
   </header>
 );
 
@@ -66,17 +74,16 @@ const Hero = ({ settings }) => (
     <div className="hero-overlay" data-testid="hero-content">
       <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={18} /> Higher Mukhi Rare Collection</div>
       <h1 data-testid="hero-title">Rudralife Rare Collection</h1>
-      <p data-testid="hero-subtitle">21 Mukhi से 29 Mukhi तक — premium, guided और enquiry-focused sacred collection.</p>
+      <p data-testid="hero-subtitle">From 21 Mukhi to 29 Mukhi — a premium, guided and enquiry-focused sacred collection.</p>
       <a href="#collection" className="hero-button" data-testid="hero-collection-button">Explore Collection <ArrowRight size={18} /></a>
     </div>
   </section>
 );
 
-const ProductSection = ({ product, index, activeSlug, setActiveSlug, openInquiry }) => {
-  const expanded = activeSlug === product.slug;
+const ProductSection = ({ product, index }) => {
   const imageFirst = product.alignment === "image-left";
   return (
-    <section className={`product-section ${expanded ? "expanded" : ""}`} data-testid={`product-section-${product.slug}`}>
+    <section className="product-section" data-testid={`product-section-${product.slug}`}>
       <h2 className="section-title" data-testid={`product-title-${product.slug}`}>{product.title}</h2>
       <div className={`product-row ${!imageFirst ? "reverse" : ""}`} data-testid={`product-row-${product.slug}`}>
         <ProductImage src={product.image_url} alt={product.title} testId={`product-image-${product.slug}`} />
@@ -84,40 +91,86 @@ const ProductSection = ({ product, index, activeSlug, setActiveSlug, openInquiry
           <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>Rare Collection 0{index + 1}</p>
           <h3 data-testid={`product-subtitle-${product.slug}`}>{product.subtitle}</h3>
           <p data-testid={`product-summary-${product.slug}`}>{product.summary}</p>
-          <button className="see-more" data-testid={`see-more-button-${product.slug}`} onClick={() => setActiveSlug(expanded ? "" : product.slug)}>
+          <Link className="see-more" data-testid={`see-more-button-${product.slug}`} to={`/collection/${product.slug}`}>
             <span className="gold-line" /> See More <ArrowRight size={18} />
-          </button>
+          </Link>
         </div>
       </div>
-
-      {expanded && (
-        <div className="detail-panel" data-testid={`product-detail-${product.slug}`}>
-          <button className="back-link" data-testid={`detail-close-button-${product.slug}`} onClick={() => setActiveSlug("")}><ChevronLeft size={18} /> Back to Collection</button>
-          <div className="detail-grid" data-testid={`detail-grid-${product.slug}`}>
-            <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />
-            <div className="detail-copy" data-testid={`detail-content-${product.slug}`}>
-              <p className="eyebrow" data-testid={`detail-eyebrow-${product.slug}`}>Lab-Certified • Expert Guided • Rare Selection</p>
-              <h2 data-testid={`detail-title-${product.slug}`}>{product.title}</h2>
-              <p data-testid={`detail-full-content-${product.slug}`}>{product.full_content}</p>
-              <button className="inquiry-button" data-testid={`inquiry-button-${product.slug}`} onClick={() => openInquiry(product)}>Inquiry Now</button>
-            </div>
-          </div>
-          {product.show_variants && product.variants?.length > 0 && (
-            <div className="variant-grid" data-testid={`variant-grid-${product.slug}`}>
-              {product.variants.map((variant, variantIndex) => (
-                <button className="variant-card" key={variant.id || variant.title} data-testid={`variant-card-${product.slug}-${variantIndex}`} onClick={() => openInquiry({ ...product, title: variant.title })}>
-                  <ProductImage src={variant.image_url} alt={variant.title} testId={`variant-image-${product.slug}-${variantIndex}`} compact />
-                  <div data-testid={`variant-content-${product.slug}-${variantIndex}`}>
-                    <h4 data-testid={`variant-title-${product.slug}-${variantIndex}`}>{variant.title}</h4>
-                    <p data-testid={`variant-summary-${product.slug}-${variantIndex}`}>{variant.short_content}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </section>
+  );
+};
+
+const ProductDetailPage = () => {
+  const { slug } = useParams();
+  const { data: site } = useSWR(`${API}/site`, fetcher);
+  const [inquiryProduct, setInquiryProduct] = useState(null);
+  const product = site?.products?.find((item) => item.slug === slug);
+
+  if (!site) return <LoadingState />;
+  if (!product) {
+    return (
+      <div className="detail-page not-found" data-testid="product-not-found">
+        <Link className="back-home" data-testid="not-found-home-button" to="/"><ChevronLeft size={18} /> Home</Link>
+        <h1 data-testid="not-found-title">Product not found</h1>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page detail-page" data-testid={`detail-page-${product.slug}`}>
+      <section className="detail-hero" data-testid="detail-hero">
+        <img src={site.settings?.banner_url} alt="Rudralife detail background" data-testid="detail-hero-banner" />
+        <div className="detail-nav" data-testid="detail-nav">
+          <Link className="back-home" data-testid="detail-home-back-button" to="/"><ChevronLeft size={18} /> Home</Link>
+          <img src={site.settings?.logo_url} alt="Rudralife" data-testid="detail-logo" />
+        </div>
+        <div className="detail-hero-copy" data-testid="detail-hero-copy">
+          <p className="eyebrow" data-testid="detail-eyebrow">Rudralife Rare Collection</p>
+          <h1 data-testid="detail-title-main">{product.title}</h1>
+          <p data-testid="detail-subtitle-main">{product.subtitle}</p>
+        </div>
+      </section>
+
+      <main className="detail-content-wrap" data-testid="detail-content-wrap">
+        <div className="detail-grid detail-main-grid" data-testid={`detail-grid-${product.slug}`}>
+          <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />
+          <div className="detail-copy" data-testid={`detail-content-${product.slug}`}>
+            <p className="eyebrow" data-testid={`detail-certified-${product.slug}`}>Lab-Certified • Expert Guided • Rare Selection</p>
+            <h2 data-testid={`detail-heading-${product.slug}`}>About {product.title}</h2>
+            <p data-testid={`detail-full-content-${product.slug}`}>{product.full_content}</p>
+            <div className="deity-card" data-testid={`detail-deity-card-${product.slug}`}>
+              <h3 data-testid={`detail-deity-title-${product.slug}`}>{product.deity_title || "Sacred Association"}</h3>
+              <p data-testid={`detail-deity-content-${product.slug}`}>{product.deity_content}</p>
+            </div>
+            {product.benefits?.length > 0 && (
+              <div className="benefits-card" data-testid={`detail-benefits-card-${product.slug}`}>
+                <h3 data-testid={`detail-benefits-title-${product.slug}`}>Key Benefits</h3>
+                <ul data-testid={`detail-benefits-list-${product.slug}`}>
+                  {product.benefits.map((benefit, index) => <li key={benefit} data-testid={`detail-benefit-${product.slug}-${index}`}>{benefit}</li>)}
+                </ul>
+              </div>
+            )}
+            <button className="inquiry-button" data-testid={`inquiry-button-${product.slug}`} onClick={() => setInquiryProduct(product)}>Inquiry Now</button>
+          </div>
+        </div>
+        {product.show_variants && product.variants?.length > 0 && (
+          <div className="variant-grid detail-variant-grid" data-testid={`variant-grid-${product.slug}`}>
+            {product.variants.map((variant, variantIndex) => (
+              <button className="variant-card" key={variant.id || variant.title} data-testid={`variant-card-${product.slug}-${variantIndex}`} onClick={() => setInquiryProduct({ ...product, title: variant.title })}>
+                <ProductImage src={variant.image_url} alt={variant.title} testId={`variant-image-${product.slug}-${variantIndex}`} compact />
+                <div data-testid={`variant-content-${product.slug}-${variantIndex}`}>
+                  <h4 data-testid={`variant-title-${product.slug}-${variantIndex}`}>{variant.title}</h4>
+                  <p data-testid={`variant-summary-${product.slug}-${variantIndex}`}>{variant.short_content}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </main>
+      <Footer settings={site.settings} />
+      <a className="floating-whatsapp" data-testid="floating-whatsapp-button" href={whatsappLink(site.settings?.whatsapp_number)} target="_blank" rel="noreferrer">☘ WhatsApp</a>
+      <InquiryModal product={inquiryProduct} settings={site.settings} onClose={() => setInquiryProduct(null)} />
+    </div>
   );
 };
 
@@ -152,8 +205,6 @@ const Footer = ({ settings }) => (
 
 const Home = () => {
   const { data: site } = useSWR(`${API}/site`, fetcher);
-  const [activeSlug, setActiveSlug] = useState("");
-  const [inquiryProduct, setInquiryProduct] = useState(null);
 
   if (!site) return <LoadingState />;
 
@@ -165,15 +216,14 @@ const Home = () => {
         <div className="intro" data-testid="collection-intro">
           <p className="eyebrow" data-testid="collection-eyebrow">Sacred • Premium • Rare</p>
           <h2 data-testid="collection-title">Higher Mukhi of Rudralife Rare Collection</h2>
-          <p data-testid="collection-description">हर product में golden border, detailed content, Inquiry Now और WhatsApp guided recommendation flow दिया गया है.</p>
+          <p data-testid="collection-description">Each product opens into a dedicated detail page with a complete description, sacred association, benefits, inner product options and inquiry guidance.</p>
         </div>
         {site.products.map((product, index) => (
-          <ProductSection key={product.slug} product={product} index={index} activeSlug={activeSlug} setActiveSlug={setActiveSlug} openInquiry={setInquiryProduct} />
+          <ProductSection key={product.slug} product={product} index={index} />
         ))}
       </main>
       <Footer settings={site.settings} />
       <a className="floating-whatsapp" data-testid="floating-whatsapp-button" href={whatsappLink(site.settings?.whatsapp_number)} target="_blank" rel="noreferrer">☘ WhatsApp</a>
-      <InquiryModal product={inquiryProduct} settings={site.settings} onClose={() => setInquiryProduct(null)} />
     </div>
   );
 };
@@ -200,7 +250,7 @@ const AdminPage = () => {
       setToken(response.data.token);
       setMessage("Admin login successful.");
     } catch (error) {
-      setMessage("Login failed. Email/password check करें.");
+      setMessage("Login failed. Please check email and password.");
     }
   };
 
@@ -225,6 +275,9 @@ const AdminPage = () => {
         image_url: selectedProduct.image_url,
         summary: selectedProduct.summary,
         full_content: selectedProduct.full_content,
+        deity_title: selectedProduct.deity_title || "Sacred Association",
+        deity_content: selectedProduct.deity_content || "",
+        benefits: selectedProduct.benefits || [],
         alignment: selectedProduct.alignment,
         show_variants: selectedProduct.show_variants,
         variants: selectedProduct.variants || [],
@@ -234,7 +287,7 @@ const AdminPage = () => {
       await mutate();
       setSelectedSlug(selectedProduct.slug);
     } catch (error) {
-      setMessage("Save failed. पहले admin login करें.");
+      setMessage("Save failed. Please login as admin first.");
     }
   };
 
@@ -244,7 +297,7 @@ const AdminPage = () => {
       setMessage("Settings saved successfully.");
       await mutate();
     } catch (error) {
-      setMessage("Settings save failed. पहले admin login करें.");
+      setMessage("Settings save failed. Please login as admin first.");
     }
   };
 
@@ -299,6 +352,9 @@ const AdminPage = () => {
             <label data-testid="product-image-label">Image URL<input data-testid="product-image-input" value={selectedProduct.image_url} onChange={(e) => updateSelected("image_url", e.target.value)} /></label>
             <label data-testid="product-summary-label">Short Content<textarea data-testid="product-summary-input" value={selectedProduct.summary} onChange={(e) => updateSelected("summary", e.target.value)} /></label>
             <label data-testid="product-full-content-label">Full Content<textarea data-testid="product-full-content-input" value={selectedProduct.full_content} onChange={(e) => updateSelected("full_content", e.target.value)} /></label>
+            <label data-testid="product-deity-title-label">Sacred Association Title<input data-testid="product-deity-title-input" value={selectedProduct.deity_title || ""} onChange={(e) => updateSelected("deity_title", e.target.value)} /></label>
+            <label data-testid="product-deity-content-label">Sacred Association Content<textarea data-testid="product-deity-content-input" value={selectedProduct.deity_content || ""} onChange={(e) => updateSelected("deity_content", e.target.value)} /></label>
+            <label data-testid="product-benefits-label">Benefits (one per line)<textarea data-testid="product-benefits-input" value={(selectedProduct.benefits || []).join("\n")} onChange={(e) => updateSelected("benefits", e.target.value.split("\n").filter(Boolean))} /></label>
             <label data-testid="product-alignment-label">Layout Alignment
               <select data-testid="product-alignment-select" value={selectedProduct.alignment} onChange={(e) => updateSelected("alignment", e.target.value)}>
                 <option value="image-left">Photo Left / Content Right</option>
@@ -335,9 +391,11 @@ function App() {
   return (
     <div className="App">
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/collection/:slug" element={<ProductDetailPage />} />
+          <Route path={ADMIN_PATH} element={<AdminPage />} />
         </Routes>
       </BrowserRouter>
     </div>
