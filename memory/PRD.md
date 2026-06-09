@@ -12,6 +12,7 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 - JWT admin session with seeded admin account.
 
 ## Implemented
+- Hero banner adjusted to full viewport height on desktop/mobile so the lower white gap is removed; mobile viewport verified with no horizontal overflow.
 - Fully English public landing page with uploaded hero banner/logo, transparent overlay navigation, no top WhatsApp, no visible admin link.
 - Product listing: 21 Mukhi, Indramala, 22–29 Mukhi with alternating zig-zag layout and See More links.
 - Dedicated product detail pages with Home back arrow, full content, sacred association/god paragraph, benefits list, Inquiry Now, and two variant cards for all except Indramala.

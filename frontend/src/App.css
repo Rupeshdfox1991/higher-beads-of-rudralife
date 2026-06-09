@@ -79,7 +79,10 @@ html { scroll-behavior: smooth; }
 
 .hero {
     position: relative;
-    min-height: min(760px, 88vh);
+    min-height: 100vh;
+    min-height: 100svh;
+    height: 100vh;
+    height: 100svh;
     display: grid;
     align-items: end;
     overflow: hidden;
@@ -91,7 +94,7 @@ html { scroll-behavior: smooth; }
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: center bottom;
     transform: scale(1.02);
 }
 
@@ -106,7 +109,7 @@ html { scroll-behavior: smooth; }
     position: relative;
     z-index: 2;
     max-width: 920px;
-    margin: 0 clamp(20px, 7vw, 110px) clamp(40px, 8vw, 100px);
+    margin: 0 clamp(20px, 7vw, 110px) clamp(58px, 9vw, 116px);
     color: white;
     animation: riseIn .7s ease both;
 }
@@ -139,6 +142,10 @@ html { scroll-behavior: smooth; }
     font-size: clamp(1.05rem, 2vw, 1.35rem);
     line-height: 1.7;
     color: rgba(255,255,255,.9);
+}
+
+.hero + .collection {
+    margin-top: 0;
 }
 
 .hero-button, .inquiry-button, .save-button, .admin-home, .login-box button, .logout {
@@ -627,9 +634,9 @@ html { scroll-behavior: smooth; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 920px) {
-    .desktop-nav { display: none; }
-    .topbar { align-items: center; }
-    .header-whatsapp { padding: 10px 13px; font-size: .88rem; }
+    .topbar { align-items: center; padding: 14px 18px; }
+    .brand img { width: min(185px, 48vw); }
+    .desktop-nav { display: flex; gap: 16px; font-size: .92rem; }
     .product-row, .detail-grid, .product-row.reverse { grid-template-columns: 1fr; }
     .product-row.reverse > .product-image-frame, .product-row.reverse > .product-copy { order: initial; }
     .footer-grid, .admin-page { grid-template-columns: 1fr; }
@@ -637,8 +644,15 @@ html { scroll-behavior: smooth; }
 }
 
 @media (max-width: 640px) {
-    .hero { min-height: 660px; }
-    .hero-overlay { margin: 0 20px 48px; }
+    .topbar { padding: 12px 14px; gap: 10px; }
+    .brand img { width: min(150px, 42vw); }
+    .desktop-nav { gap: 10px; font-size: .78rem; letter-spacing: 0; }
+    .hero { min-height: 100svh; height: 100svh; }
+    .hero img { object-position: 64% bottom; transform: scale(1.04); }
+    .hero-overlay { margin: 0 18px calc(42px + env(safe-area-inset-bottom)); max-width: 94vw; }
+    .hero h1 { font-size: clamp(3.05rem, 17vw, 4.8rem); line-height: .86; }
+    .hero p { font-size: 1rem; line-height: 1.55; max-width: 92vw; }
+    .hero-button { padding: 13px 18px; }
     .collection { padding-inline: 16px; }
     .variant-grid, .variant-edit-row { grid-template-columns: 1fr; }
     .product-section { padding-block: 42px; }
