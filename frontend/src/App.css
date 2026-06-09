@@ -794,11 +794,36 @@ html { scroll-behavior: smooth; }
 .hero { min-height: clamp(540px, 74vh, 720px); height: clamp(540px, 74vh, 720px); }
 .hero::after { background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.12) 48%, rgba(0,0,0,.04)); }
 .hero img { object-position: center center; transform: scale(1.006); }
-.hero-overlay { max-width: 500px; margin: 0 0 clamp(44px, 6vw, 70px) clamp(22px, 5vw, 78px); padding: 16px 18px; border-radius: 22px; background: rgba(0,0,0,.16); backdrop-filter: blur(2px); }
-.hero h1 { font-size: clamp(2rem, 4.2vw, 4.3rem); line-height: .98; letter-spacing: -.032em; font-weight: 600; }
-.hero p { font-size: clamp(.9rem, 1.15vw, 1.02rem); line-height: 1.45; }
-.hero-kicker { font-size: .66rem; letter-spacing: .12em; }
-.hero-button { padding: 12px 18px; font-size: .9rem; margin-top: 10px; }
+.hero-overlay {
+    max-width: 660px;
+    margin: 0 0 clamp(58px, 7vw, 92px) clamp(14px, 3.2vw, 54px);
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+}
+.hero h1 {
+    color: #fff;
+    font-size: clamp(3rem, 5.25vw, 5.45rem);
+    line-height: .9;
+    letter-spacing: -.055em;
+    font-weight: 600;
+    text-shadow: 0 14px 32px rgba(0,0,0,.48);
+}
+.hero p {
+    color: rgba(255,255,255,.94);
+    font-size: clamp(.98rem, 1.35vw, 1.18rem);
+    line-height: 1.72;
+    max-width: 560px;
+    text-shadow: 0 10px 24px rgba(0,0,0,.5);
+}
+.hero-kicker {
+    color: var(--rudra-gold);
+    font-size: .74rem;
+    letter-spacing: .14em;
+    text-shadow: 0 8px 20px rgba(0,0,0,.5);
+}
+.hero-button { padding: 13px 20px; font-size: .92rem; margin-top: 18px; }
 .product-row.indra-row { grid-template-columns: minmax(280px, .96fr) minmax(280px, 1.04fr); max-width: 1240px; margin: 0; }
 .product-row.indra-row .option-visual-shell { display: block; }
 .inquiry-button { margin-left: 0; margin-right: 0; }
@@ -828,11 +853,16 @@ html { scroll-behavior: smooth; }
     .hero { min-height: 500px; height: 62svh; max-height: 590px; align-items: end; }
     .hero::after { background: linear-gradient(180deg, rgba(0,0,0,.06), rgba(0,0,0,.18) 46%, rgba(0,0,0,.42)); }
     .hero img { object-position: center center; transform: scale(1.01); }
-    .hero-overlay { margin: 0 14px calc(18px + env(safe-area-inset-bottom)); max-width: 82vw; padding: 12px 13px; background: rgba(0,0,0,.2); }
-    .hero h1 { font-size: clamp(1.62rem, 7.6vw, 2.28rem); line-height: 1; margin: 8px 0 8px; font-weight: 600; }
-    .hero p { font-size: .74rem; line-height: 1.36; max-width: 74vw; }
-    .hero-kicker { font-size: .55rem; letter-spacing: .08em; }
-    .hero-button { margin-top: 8px; font-size: .78rem; padding: 10px 13px; }
+    .hero-overlay {
+        margin: 0 0 calc(28px + env(safe-area-inset-bottom)) 16px;
+        max-width: 82vw;
+        padding: 0;
+        background: transparent;
+    }
+    .hero h1 { font-size: clamp(2.35rem, 10.6vw, 3.35rem); line-height: .9; margin: 10px 0 10px; font-weight: 600; }
+    .hero p { font-size: .82rem; line-height: 1.48; max-width: 78vw; }
+    .hero-kicker { font-size: .58rem; letter-spacing: .09em; }
+    .hero-button { margin-top: 12px; font-size: .8rem; padding: 10px 14px; }
     .hero-button { padding: 13px 18px; }
     .collection { padding-inline: 16px; }
     .section-title { font-size: clamp(2.05rem, 13vw, 3.35rem); }

@@ -50,3 +50,5 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 - Admin product list and options now show current image previews.
 
 - Clean product banner restored (no baked website screenshot text), overlay text slimmed, inquiry buttons returned left-aligned, and Indra Mala restored to image-left/content-right behavior on mobile/desktop ordering rules.
+
+- Hero overlay box removed; text restored to reference-style large elegant left overlay, slightly shifted left, with mobile-specific sizing.
