@@ -77,10 +77,10 @@ const Hero = ({ settings }) => (
   <section className="hero" data-testid="hero-section">
     <img src={settings?.banner_url} alt="Rudralife Higher Mukhi Rare Collection" data-testid="hero-banner-image" />
     <div className="hero-overlay" data-testid="hero-content">
-      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={18} /> Rudralife Sacred Collection</div>
+      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={16} /> Rudralife Sacred Collection</div>
       <h1 data-testid="hero-title"><span>Higher Mukhi of Rudralife</span><span>Rare Collection</span></h1>
-      <p data-testid="hero-subtitle">From 21 Mukhi to 29 Mukhi — a premium, guided and enquiry-focused sacred collection.</p>
-      <a href="#collection" className="hero-button" data-testid="hero-collection-button">Explore Collection <ArrowRight size={18} /></a>
+      <p data-testid="hero-subtitle">From 21 Mukhi to 29 Mukhi — premium, guided sacred beads.</p>
+      <a href="#collection" className="hero-button" data-testid="hero-collection-button">Explore Collection <ArrowRight size={16} /></a>
     </div>
   </section>
 );
@@ -99,10 +99,9 @@ const ProductSection = ({ product, index, settings }) => {
   return (
     <section className="product-section" data-testid={`product-section-${product.slug}`}>
       <h2 className="section-title" data-testid={`product-title-${product.slug}`}>{product.title}</h2>
-      {isIndra && <IndraCarousel product={product} compact />}
-      <div className={`product-row ${!imageFirst ? "reverse" : ""}`} data-testid={`product-row-${product.slug}`}>
+      <div className={`product-row ${!imageFirst ? "reverse" : ""} ${isIndra ? "indra-row" : ""}`} data-testid={`product-row-${product.slug}`}>
         <div className="option-visual-shell" key={`${product.slug}-${activeIndex}-image`} data-testid={`option-visual-${product.slug}`}>
-          {!isIndra && <ProductImage src={displayImage} alt={displayTitle} testId={`product-image-${product.slug}`} />}
+          {isIndra ? <IndraCarousel product={product} compact /> : <ProductImage src={displayImage} alt={displayTitle} testId={`product-image-${product.slug}`} />}
         </div>
         <div className="product-copy option-copy-shell" key={`${product.slug}-${activeIndex}-copy`} data-testid={`product-content-${product.slug}`}>
           <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>Rare Collection {String(isIndra ? index + 1 : activeIndex + 1).padStart(2, "0")}</p>
