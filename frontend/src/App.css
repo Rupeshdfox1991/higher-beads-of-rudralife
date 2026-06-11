@@ -59,6 +59,13 @@ html { scroll-behavior: smooth; }
     margin-left: auto;
 }
 
+.modal-whatsapp-number {
+    margin: 6px 0 10px;
+    color: var(--rudra-brown);
+    font-weight: 800;
+    letter-spacing: .01em;
+}
+
 .desktop-nav a {
     color: white;
     text-decoration: none;
@@ -792,11 +799,11 @@ html { scroll-behavior: smooth; }
 
 /* Latest premium/mobile refinements */
 .hero { min-height: 100vh; min-height: 100svh; height: 100vh; height: 100svh; }
-.hero::after { background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.12) 48%, rgba(0,0,0,.04)); }
-.hero img { object-position: center bottom; transform: scale(1.04); }
+.hero::after { background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,.16) 44%, rgba(0,0,0,.04)); }
+.hero img { object-position: center center; transform: scale(1.01); }
 .hero-overlay {
-    max-width: 660px;
-    margin: 0 0 clamp(14px, 2.4vw, 32px) clamp(14px, 3.2vw, 54px);
+    max-width: min(520px, 36vw);
+    margin: 0 0 clamp(96px, 15vh, 150px) clamp(28px, 4.8vw, 92px);
     padding: 0;
     border-radius: 0;
     background: transparent;
@@ -804,26 +811,26 @@ html { scroll-behavior: smooth; }
 }
 .hero h1 {
     color: #fff;
-    font-size: clamp(3rem, 5.25vw, 5.45rem);
-    line-height: .9;
-    letter-spacing: -.055em;
-    font-weight: 600;
+    font-size: clamp(2.25rem, 3.55vw, 4.15rem);
+    line-height: .98;
+    letter-spacing: -.04em;
+    font-weight: 500;
     text-shadow: 0 14px 32px rgba(0,0,0,.48);
 }
 .hero p {
     color: rgba(255,255,255,.94);
-    font-size: clamp(.98rem, 1.35vw, 1.18rem);
-    line-height: 1.72;
-    max-width: 560px;
+    font-size: clamp(.9rem, 1.05vw, 1.04rem);
+    line-height: 1.58;
+    max-width: 460px;
     text-shadow: 0 10px 24px rgba(0,0,0,.5);
 }
 .hero-kicker {
     color: var(--rudra-gold);
-    font-size: .74rem;
-    letter-spacing: .14em;
+    font-size: .66rem;
+    letter-spacing: .12em;
     text-shadow: 0 8px 20px rgba(0,0,0,.5);
 }
-.hero-button { padding: 13px 20px; font-size: .92rem; margin-top: 18px; }
+.hero-button { padding: 12px 19px; font-size: .88rem; margin-top: 16px; }
 .product-row.indra-row { grid-template-columns: minmax(280px, .96fr) minmax(280px, 1.04fr); max-width: 1240px; margin: 0; }
 .product-row.indra-row .option-visual-shell { display: block; }
 .inquiry-button { margin-left: 0; margin-right: 0; }
@@ -851,15 +858,15 @@ html { scroll-behavior: smooth; }
     .brand img { width: min(150px, 42vw); }
     .desktop-nav { gap: 10px; font-size: .78rem; letter-spacing: 0; }
     .hero { min-height: 100svh; height: 100svh; max-height: none; align-items: end; }
-    .hero::after { background: linear-gradient(180deg, rgba(0,0,0,.06), rgba(0,0,0,.18) 46%, rgba(0,0,0,.42)); }
-    .hero img { object-position: center bottom; transform: scale(1.045); }
+    .hero::after { background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.08) 38%, rgba(0,0,0,.5)); }
+    .hero img { object-position: 62% center; transform: scale(1.01); }
     .hero-overlay {
-        margin: 0 0 calc(14px + env(safe-area-inset-bottom)) 16px;
-        max-width: 88vw;
+        margin: 0 18px calc(150px + env(safe-area-inset-bottom)) 18px;
+        max-width: 82vw;
         padding: 0;
         background: transparent;
     }
-    .hero h1 { font-size: clamp(2.35rem, 10.6vw, 3.35rem); line-height: .9; margin: 10px 0 10px; font-weight: 600; }
+    .hero h1 { font-size: clamp(1.86rem, 8.3vw, 2.55rem); line-height: 1.02; margin: 8px 0 8px; font-weight: 500; letter-spacing: -.035em; }
     .hero p { font-size: .82rem; line-height: 1.48; max-width: 78vw; }
     .hero-kicker { font-size: .58rem; letter-spacing: .09em; }
     .hero-button { margin-top: 12px; font-size: .8rem; padding: 10px 14px; }

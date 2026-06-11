@@ -103,14 +103,14 @@
 #====================================================================================================
 
 
-user_problem_statement: "User reported hero/banner appears too small with white line below and hero title too high; requested banner to be pulled downward/enlarged and title moved lower."
+user_problem_statement: "User requested final hero refinement: keep banner size, replace hero banner with uploaded clean mala image, shift hero text into empty area on desktop/mobile, reduce title heaviness/size, replace hero Explore Collection with only Inquiry Now modal CTA, remove product Inquiry Now buttons, show WhatsApp number/direct chat, and provide admin credentials."
 backend:
-  - task: "Backend unchanged sanity"
+  - task: "Backend banner settings default update"
     implemented: true
     working: true
     file: "backend/server.py"
     stuck_count: 0
-    priority: "low"
+    priority: "medium"
     needs_retesting: false
     status_history:
       - working: "NA"
@@ -119,6 +119,13 @@ backend:
       - working: true
         agent: "testing"
         comment: "Backend sanity/regression testing completed successfully. All 11 API endpoints tested and working correctly: Public APIs (root, site, products/{slug}, status CRUD) and Admin APIs (login, me, products update, settings update, image upload/retrieval). No backend issues found after frontend CSS changes. Test file: /app/backend_test.py"
+      - working: "NA"
+        agent: "main"
+        comment: "Updated backend default banner URL and data version so the uploaded clean banner asset becomes active in /api/site settings. Needs backend regression retest."
+      - working: true
+        agent: "testing"
+        comment: "Backend regression testing completed successfully after banner URL update. Verified: (1) /api/site now serves new banner URL: https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png (2) data_version correctly updated to new-banner-hero-cta-v7 (3) All 11 backend APIs remain working: Public endpoints (root, site, products/{slug}, status CRUD) and Admin endpoints (login, me, products update, settings update, image upload/retrieval). No backend blockers found."
+
 frontend:
   - task: "Hero banner size and text position adjustment"
     implemented: true
@@ -131,6 +138,10 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Increased hero to full viewport height, enlarged/lowered banner image, and reduced bottom overlay margin so title/content sits lower. Desktop and mobile screenshots saved in /app/test_reports/."
+      - working: "NA"
+        agent: "main"
+        comment: "Applied latest user-requested hero CTA/layout update: new clean banner image, smaller/lighter title, desktop/mobile text repositioned into empty area, hero button changed to Inquiry Now modal, product Inquiry Now buttons removed, modal shows WhatsApp number and direct wa.me chat link. Visual smoke screenshots saved in /app/test_reports/hero_new_banner_desktop_v2.jpeg and mobile_v2.jpeg."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
@@ -148,3 +159,8 @@ agent_communication:
     message: "Adjusted only frontend hero CSS. Please verify landing page hero fills viewport, no white strip appears below the banner in initial viewport, banner appears larger/lower, and hero title is positioned lower than before."
   - agent: "testing"
     message: "Backend regression testing completed. All 11 backend APIs verified and working correctly (public endpoints: root, site, products, status; admin endpoints: login, profile, product update, settings update, image upload/retrieval). No backend blockers found. Frontend testing was not performed as per instructions."
+  - agent: "main"
+    message: "Latest change includes backend default banner URL/data version plus frontend hero layout/CTA updates. Backend retest should confirm /api/site now serves the uploaded clean banner URL and existing admin/site/upload APIs still pass. Frontend UI testing requires user permission."
+  - agent: "testing"
+    message: "Backend regression testing completed after banner URL update. Confirmed /api/site serves new banner URL (https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png) and data_version is new-banner-hero-cta-v7. All 11 backend APIs remain working. No backend blockers found."
+

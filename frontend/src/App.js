@@ -22,6 +22,11 @@ const ScrollToTop = () => {
 const whatsappLink = (number, text = "Namaste Rudralife, I want guidance for Higher Mukhi Rare Collection.") =>
   `https://wa.me/${String(number || "917208819922").replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 
+const formatWhatsappNumber = (number) => {
+  const digits = String(number || "917208819922").replace(/\D/g, "");
+  return digits.startsWith("91") && digits.length === 12 ? `+91 ${digits.slice(2, 7)} ${digits.slice(7)}` : `+${digits}`;
+};
+
 const LoadingState = () => (
   <div className="loading-state" data-testid="loading-state">
     <div className="loading-bead" />
@@ -41,6 +46,7 @@ const BrownLogoText = ({ testId = "brown-logo-text" }) => (
 
 const InquiryModal = ({ product, settings, onClose }) => {
   if (!product) return null;
+  const target = product.title || "Higher Mukhi Rare Collection";
   return (
     <div className="modal-backdrop" data-testid="thank-you-modal">
       <div className="thank-card" data-testid="thank-you-card">
@@ -50,10 +56,11 @@ const InquiryModal = ({ product, settings, onClose }) => {
         <p className="eyebrow" data-testid="thank-you-namaste">Namaste</p>
         <h2 data-testid="thank-you-title">Thank You</h2>
         <p data-testid="thank-you-message">
-          You selected <strong>{product.title}</strong>. If you like this bead, you can ask questions, request a recommendation, or discuss purchase guidance with our recommender.
+          You selected <strong>{target}</strong>. If you like this bead, you can ask questions, request a recommendation, or discuss purchase guidance with our recommender.
         </p>
-        <div className="pointing" data-testid="whatsapp-finger">👇 Tap the WhatsApp button below</div>
-        <a className="whatsapp-cta" data-testid="thank-you-whatsapp-button" href={whatsappLink(settings?.whatsapp_number, `Namaste Rudralife, I like ${product.title}. Please guide me.`)} target="_blank" rel="noreferrer">
+        <p className="modal-whatsapp-number" data-testid="thank-you-whatsapp-number">WhatsApp: {formatWhatsappNumber(settings?.whatsapp_number)}</p>
+        <div className="pointing" data-testid="whatsapp-finger">👇 Tap below to open WhatsApp chat directly</div>
+        <a className="whatsapp-cta" data-testid="thank-you-whatsapp-button" href={whatsappLink(settings?.whatsapp_number, `Namaste Rudralife, I like ${target}. Please guide me.`)} target="_blank" rel="noreferrer">
           Speak with our Recommender on WhatsApp
         </a>
       </div>
@@ -73,14 +80,14 @@ const Header = ({ settings }) => (
   </header>
 );
 
-const Hero = ({ settings }) => (
+const Hero = ({ settings, onInquiry }) => (
   <section className="hero" data-testid="hero-section">
     <img src={settings?.banner_url} alt="Rudralife Higher Mukhi Rare Collection" data-testid="hero-banner-image" />
     <div className="hero-overlay" data-testid="hero-content">
       <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={16} /> Rudralife Sacred Collection</div>
       <h1 data-testid="hero-title"><span>Higher Mukhi of Rudralife</span><span>Rare Collection</span></h1>
       <p data-testid="hero-subtitle">From 21 Mukhi to 29 Mukhi — premium, guided sacred beads.</p>
-      <a href="#collection" className="hero-button" data-testid="hero-collection-button">Explore Collection <ArrowRight size={16} /></a>
+      <button className="hero-button" data-testid="hero-inquiry-button" onClick={onInquiry}>Inquiry Now <ArrowRight size={16} /></button>
     </div>
   </section>
 );
@@ -112,18 +119,15 @@ const ProductSection = ({ product, index, settings }) => {
               <span className="gold-line" /> See More <ArrowRight size={18} />
             </Link>
           ) : (
-            <>
-              {product.variants?.length > 1 && (
-                <div className="option-buttons" data-testid={`option-buttons-${product.slug}`}>
-                  {product.variants.map((variant, optionIndex) => (
-                    <button key={variant.id || variant.title} className={activeIndex === optionIndex ? "active" : ""} data-testid={`option-button-${product.slug}-${optionIndex}`} onClick={() => switchOption(optionIndex)}>
-                      Option {String.fromCharCode(65 + optionIndex)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <button className="inquiry-button inline-inquiry" data-testid={`inquiry-button-${product.slug}`} onClick={() => window.dispatchEvent(new CustomEvent("open-inquiry", { detail: { title: product.variants?.length > 1 ? displayTitle : product.title } }))}>Inquiry Now</button>
-            </>
+            product.variants?.length > 1 && (
+              <div className="option-buttons" data-testid={`option-buttons-${product.slug}`}>
+                {product.variants.map((variant, optionIndex) => (
+                  <button key={variant.id || variant.title} className={activeIndex === optionIndex ? "active" : ""} data-testid={`option-button-${product.slug}-${optionIndex}`} onClick={() => switchOption(optionIndex)}>
+                    Option {String.fromCharCode(65 + optionIndex)}
+                  </button>
+                ))}
+              </div>
+            )
           )}
         </div>
       </div>
@@ -200,7 +204,6 @@ const ProductDetailPage = () => {
                 </ul>
               </div>
             )}
-            <button className="inquiry-button" data-testid={`inquiry-button-${product.slug}`} onClick={() => setInquiryProduct(product)}>Inquiry Now</button>
           </div>
         </div>
         {product.show_variants && product.variants?.length > 0 && (
@@ -268,7 +271,7 @@ const Home = () => {
   return (
     <div className="page" data-testid="landing-page">
       <Header settings={site.settings} />
-      <Hero settings={site.settings} />
+      <Hero settings={site.settings} onInquiry={() => setInquiryProduct({ title: "Higher Mukhi Rare Collection" })} />
       <main id="collection" className="collection" data-testid="collection-main">
         <div className="intro" data-testid="collection-intro">
           <p className="eyebrow" data-testid="collection-eyebrow">Sacred • Premium • Rare</p>
