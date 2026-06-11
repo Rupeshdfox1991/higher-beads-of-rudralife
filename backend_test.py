@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+"""
+Backend API Tests for Rudralife Rare Collection App
+Tests all backend endpoints to ensure they work correctly after frontend changes
+"""
+
+import requests
+import json
+import sys
+from datetime import datetime
+from io import BytesIO
+
+# Backend URL from frontend/.env
+BASE_URL = "https://page-regenerate.preview.emergentagent.com/api"
+
+# Admin credentials from backend/.env
+ADMIN_EMAIL = "admin@rudralife.com"
+ADMIN_PASSWORD = "Rudra@12345"
+
+# Test results tracking
+test_results = {
+    "passed": [],
+    "failed": [],
+    "total": 0
+}
+
+def log_test(name, passed, message=""):
+    """Log test result"""
+    test_results["total"] += 1
+    if passed:
+        test_results["passed"].append(name)
+        print(f"✅ PASS: {name}")
+        if message:
+            print(f"   {message}")
+    else:
+        test_results["failed"].append(name)
+        print(f"❌ FAIL: {name}")
+        if message:
+            print(f"   {message}")
+
+def test_root_endpoint():
+    """Test GET /api/"""
+    try:
+        response = requests.get(f"{BASE_URL}/", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "message" in data:
+                log_test("GET /api/ - Root endpoint", True, f"Message: {data['message']}")
+                return True
+            else:
+                log_test("GET /api/ - Root endpoint", False, "Response missing 'message' field")
+                return False
+        else:
+            log_test("GET /api/ - Root endpoint", False, f"Status code: {response.status_code}")
+            return False
+    except Exception as e:
+        log_test("GET /api/ - Root endpoint", False, f"Exception: {str(e)}")
+        return False
+
+def test_get_site():
+    """Test GET /api/site"""
+    try:
+        response = requests.get(f"{BASE_URL}/site", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "products" in data and "settings" in data:
+                products_count = len(data["products"])
+                log_test("GET /api/site - Get products and settings", True, 
+                        f"Found {products_count} products and site settings")
+                return data
+            else:
+                log_test("GET /api/site - Get products and settings", False, 
+                        "Response missing 'products' or 'settings'")
+                return None
+        else:
+            log_test("GET /api/site - Get products and settings", False, 
+                    f"Status code: {response.status_code}")
+            return None
+    except Exception as e:
+        log_test("GET /api/site - Get products and settings", False, f"Exception: {str(e)}")
+        return None
+
+def test_get_product(slug):
+    """Test GET /api/products/{slug}"""
+    try:
+        response = requests.get(f"{BASE_URL}/products/{slug}", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "slug" in data and data["slug"] == slug:
+                log_test(f"GET /api/products/{slug} - Get product by slug", True, 
+                        f"Product: {data.get('title', 'N/A')}")
+                return data
+            else:
+                log_test(f"GET /api/products/{slug} - Get product by slug", False, 
+                        "Response missing 'slug' or slug mismatch")
+                return None
+        else:
+            log_test(f"GET /api/products/{slug} - Get product by slug", False, 
+                    f"Status code: {response.status_code}")
+            return None
+    except Exception as e:
+        log_test(f"GET /api/products/{slug} - Get product by slug", False, f"Exception: {str(e)}")
+        return None
+
+def test_create_status_check():
+    """Test POST /api/status"""
+    try:
+        payload = {
+            "client_name": "Rajesh Kumar"
+        }
+        response = requests.post(f"{BASE_URL}/status", json=payload, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "id" in data and "client_name" in data and data["client_name"] == "Rajesh Kumar":
+                log_test("POST /api/status - Create status check", True, 
+                        f"Created status check with ID: {data['id']}")
+                return data
+            else:
+                log_test("POST /api/status - Create status check", False, 
+                        "Response missing expected fields")
+                return None
+        else:
+            log_test("POST /api/status - Create status check", False, 
+                    f"Status code: {response.status_code}")
+            return None
+    except Exception as e:
+        log_test("POST /api/status - Create status check", False, f"Exception: {str(e)}")
+        return None
+
+def test_get_status_checks():
+    """Test GET /api/status"""
+    try:
+        response = requests.get(f"{BASE_URL}/status", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if isinstance(data, list):
+                log_test("GET /api/status - Get all status checks", True, 
+                        f"Found {len(data)} status checks")
+                return data
+            else:
+                log_test("GET /api/status - Get all status checks", False, 
+                        "Response is not a list")
+                return None
+        else:
+            log_test("GET /api/status - Get all status checks", False, 
+                    f"Status code: {response.status_code}")
+            return None
+    except Exception as e:
+        log_test("GET /api/status - Get all status checks", False, f"Exception: {str(e)}")
+        return None
+
+def test_admin_login():
+    """Test POST /api/admin/login"""
+    try:
+        payload = {
+            "email": ADMIN_EMAIL,
+            "password": ADMIN_PASSWORD
+        }
+        response = requests.post(f"{BASE_URL}/admin/login", json=payload, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "token" in data and "email" in data:
+                log_test("POST /api/admin/login - Admin login", True, 
+                        f"Login successful for {data['email']}")
+                return data["token"]
+            else:
+                log_test("POST /api/admin/login - Admin login", False, 
+                        "Response missing 'token' or 'email'")
+                return None
+        else:
+            log_test("POST /api/admin/login - Admin login", False, 
+                    f"Status code: {response.status_code}, Response: {response.text}")
+            return None
+    except Exception as e:
+        log_test("POST /api/admin/login - Admin login", False, f"Exception: {str(e)}")
+        return None
+
+def test_admin_me(token):
+    """Test GET /api/admin/me"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        response = requests.get(f"{BASE_URL}/admin/me", headers=headers, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "email" in data:
+                log_test("GET /api/admin/me - Get admin profile", True, 
+                        f"Admin email: {data['email']}")
+                return data
+            else:
+                log_test("GET /api/admin/me - Get admin profile", False, 
+                        "Response missing 'email'")
+                return None
+        else:
+            log_test("GET /api/admin/me - Get admin profile", False, 
+                    f"Status code: {response.status_code}")
+            return None
+    except Exception as e:
+        log_test("GET /api/admin/me - Get admin profile", False, f"Exception: {str(e)}")
+        return None
+
+def test_update_product(token, slug, original_product):
+    """Test PUT /api/admin/products/{slug}"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        # Update with same data to avoid changing the product
+        payload = {
+            "title": original_product["title"],
+            "subtitle": original_product["subtitle"],
+            "image_url": original_product["image_url"],
+            "summary": original_product["summary"],
+            "full_content": original_product["full_content"],
+            "deity_title": original_product.get("deity_title", "Sacred Association"),
+            "deity_content": original_product.get("deity_content", ""),
+            "benefits": original_product.get("benefits", []),
+            "alignment": original_product["alignment"],
+            "show_variants": original_product["show_variants"],
+            "variants": original_product.get("variants", [])
+        }
+        response = requests.put(f"{BASE_URL}/admin/products/{slug}", 
+                               json=payload, headers=headers, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "slug" in data and data["slug"] == slug:
+                log_test(f"PUT /api/admin/products/{slug} - Update product", True, 
+                        f"Product updated successfully")
+                return data
+            else:
+                log_test(f"PUT /api/admin/products/{slug} - Update product", False, 
+                        "Response missing 'slug' or slug mismatch")
+                return None
+        else:
+            log_test(f"PUT /api/admin/products/{slug} - Update product", False, 
+                    f"Status code: {response.status_code}, Response: {response.text}")
+            return None
+    except Exception as e:
+        log_test(f"PUT /api/admin/products/{slug} - Update product", False, f"Exception: {str(e)}")
+        return None
+
+def test_update_settings(token, original_settings):
+    """Test PUT /api/admin/settings"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        # Update with same data to avoid changing settings
+        payload = {
+            "banner_url": original_settings.get("banner_url", ""),
+            "logo_url": original_settings.get("logo_url", ""),
+            "whatsapp_number": original_settings.get("whatsapp_number", ""),
+            "footer_address": original_settings.get("footer_address", ""),
+            "footer_timing": original_settings.get("footer_timing", ""),
+            "telephone": original_settings.get("telephone", ""),
+            "email": original_settings.get("email", "info@rudralife.com"),
+            "website": original_settings.get("website", ""),
+            "facebook": original_settings.get("facebook", ""),
+            "linkedin": original_settings.get("linkedin", ""),
+            "youtube": original_settings.get("youtube", ""),
+            "instagram": original_settings.get("instagram", "")
+        }
+        response = requests.put(f"{BASE_URL}/admin/settings", 
+                               json=payload, headers=headers, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "email" in data:
+                log_test("PUT /api/admin/settings - Update site settings", True, 
+                        "Settings updated successfully")
+                return data
+            else:
+                log_test("PUT /api/admin/settings - Update site settings", False, 
+                        "Response missing expected fields")
+                return None
+        else:
+            log_test("PUT /api/admin/settings - Update site settings", False, 
+                    f"Status code: {response.status_code}, Response: {response.text}")
+            return None
+    except Exception as e:
+        log_test("PUT /api/admin/settings - Update site settings", False, f"Exception: {str(e)}")
+        return None
+
+def test_upload_image(token):
+    """Test POST /api/admin/upload"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        # Create a minimal test image (1x1 pixel PNG)
+        test_image = BytesIO(
+            b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+            b'\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\x00\x01'
+            b'\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82'
+        )
+        files = {"file": ("test_rudraksha.png", test_image, "image/png")}
+        response = requests.post(f"{BASE_URL}/admin/upload", 
+                                files=files, headers=headers, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "url" in data and "filename" in data:
+                log_test("POST /api/admin/upload - Upload image", True, 
+                        f"Image uploaded: {data['filename']}")
+                return data
+            else:
+                log_test("POST /api/admin/upload - Upload image", False, 
+                        "Response missing 'url' or 'filename'")
+                return None
+        else:
+            log_test("POST /api/admin/upload - Upload image", False, 
+                    f"Status code: {response.status_code}, Response: {response.text}")
+            return None
+    except Exception as e:
+        log_test("POST /api/admin/upload - Upload image", False, f"Exception: {str(e)}")
+        return None
+
+def test_get_uploaded_image(filename):
+    """Test GET /api/uploads/{filename}"""
+    try:
+        response = requests.get(f"{BASE_URL}/uploads/{filename}", timeout=10)
+        if response.status_code == 200:
+            if response.headers.get("content-type", "").startswith("image/"):
+                log_test(f"GET /api/uploads/{filename} - Get uploaded image", True, 
+                        f"Image retrieved successfully")
+                return True
+            else:
+                log_test(f"GET /api/uploads/{filename} - Get uploaded image", False, 
+                        "Response is not an image")
+                return False
+        else:
+            log_test(f"GET /api/uploads/{filename} - Get uploaded image", False, 
+                    f"Status code: {response.status_code}")
+            return False
+    except Exception as e:
+        log_test(f"GET /api/uploads/{filename} - Get uploaded image", False, f"Exception: {str(e)}")
+        return False
+
+def print_summary():
+    """Print test summary"""
+    print("\n" + "="*80)
+    print("BACKEND API TEST SUMMARY")
+    print("="*80)
+    print(f"Total Tests: {test_results['total']}")
+    print(f"Passed: {len(test_results['passed'])} ✅")
+    print(f"Failed: {len(test_results['failed'])} ❌")
+    
+    if test_results['failed']:
+        print("\nFailed Tests:")
+        for test in test_results['failed']:
+            print(f"  - {test}")
+    
+    print("="*80)
+    
+    # Return exit code
+    return 0 if len(test_results['failed']) == 0 else 1
+
+def main():
+    """Run all backend tests"""
+    print("="*80)
+    print("RUDRALIFE BACKEND API TESTS")
+    print(f"Backend URL: {BASE_URL}")
+    print(f"Test Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("="*80)
+    print()
+    
+    # Test public endpoints
+    print("Testing Public Endpoints...")
+    print("-" * 80)
+    test_root_endpoint()
+    site_data = test_get_site()
+    
+    # Test product endpoint with first product if available
+    if site_data and site_data.get("products"):
+        first_product = site_data["products"][0]
+        test_get_product(first_product["slug"])
+    
+    # Test status endpoints
+    test_create_status_check()
+    test_get_status_checks()
+    
+    print()
+    
+    # Test admin endpoints
+    print("Testing Admin Endpoints...")
+    print("-" * 80)
+    token = test_admin_login()
+    
+    if token:
+        test_admin_me(token)
+        
+        # Test update product with first product if available
+        if site_data and site_data.get("products"):
+            first_product = site_data["products"][0]
+            test_update_product(token, first_product["slug"], first_product)
+        
+        # Test update settings
+        if site_data and site_data.get("settings"):
+            test_update_settings(token, site_data["settings"])
+        
+        # Test image upload and retrieval
+        upload_result = test_upload_image(token)
+        if upload_result and upload_result.get("filename"):
+            test_get_uploaded_image(upload_result["filename"])
+    else:
+        print("⚠️  Skipping remaining admin tests due to login failure")
+    
+    print()
+    
+    # Print summary and exit
+    exit_code = print_summary()
+    sys.exit(exit_code)
+
+if __name__ == "__main__":
+    main()

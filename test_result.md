@@ -101,3 +101,50 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+
+user_problem_statement: "User reported hero/banner appears too small with white line below and hero title too high; requested banner to be pulled downward/enlarged and title moved lower."
+backend:
+  - task: "Backend unchanged sanity"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "No backend code changed for this visual banner adjustment; backend sanity requested before final handoff per testing protocol."
+      - working: true
+        agent: "testing"
+        comment: "Backend sanity/regression testing completed successfully. All 11 API endpoints tested and working correctly: Public APIs (root, site, products/{slug}, status CRUD) and Admin APIs (login, me, products update, settings update, image upload/retrieval). No backend issues found after frontend CSS changes. Test file: /app/backend_test.py"
+frontend:
+  - task: "Hero banner size and text position adjustment"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/App.css"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Increased hero to full viewport height, enlarged/lowered banner image, and reduced bottom overlay margin so title/content sits lower. Desktop and mobile screenshots saved in /app/test_reports/."
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 2
+  run_ui: true
+test_plan:
+  current_focus:
+    - "Backend unchanged sanity"
+    - "Hero banner size and text position adjustment"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+agent_communication:
+  - agent: "main"
+    message: "Adjusted only frontend hero CSS. Please verify landing page hero fills viewport, no white strip appears below the banner in initial viewport, banner appears larger/lower, and hero title is positioned lower than before."
+  - agent: "testing"
+    message: "Backend regression testing completed. All 11 backend APIs verified and working correctly (public endpoints: root, site, products, status; admin endpoints: login, profile, product update, settings update, image upload/retrieval). No backend blockers found. Frontend testing was not performed as per instructions."
