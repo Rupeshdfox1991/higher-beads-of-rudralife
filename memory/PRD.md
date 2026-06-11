@@ -55,3 +55,6 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 
 
 - Latest user-requested refinement: replaced hero banner with uploaded clean dark mala banner, kept full-screen banner sizing, repositioned hero copy into the empty area on desktop/mobile, reduced hero headline size/weight, changed hero CTA from Explore Collection to Inquiry Now, removed product-level Inquiry Now buttons, and enhanced thank-you modal with visible WhatsApp number plus direct WhatsApp chat link.
+
+- Refined hero typography to match user-provided example style without copying example text: current Rudralife heading/content remains, with prominent serif styling, gold Rare Collection emphasis, gold Inquiry Now CTA, and centered mobile fit. Header navigation remains unchanged.
+

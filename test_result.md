@@ -141,6 +141,10 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Applied latest user-requested hero CTA/layout update: new clean banner image, smaller/lighter title, desktop/mobile text repositioned into empty area, hero button changed to Inquiry Now modal, product Inquiry Now buttons removed, modal shows WhatsApp number and direct wa.me chat link. Visual smoke screenshots saved in /app/test_reports/hero_new_banner_desktop_v2.jpeg and mobile_v2.jpeg."
+      - working: "NA"
+        agent: "main"
+        comment: "User clarified example was for typography/style, not content. Updated hero CSS to match example-like composition while keeping existing text: stronger dark overlay, large elegant serif title, Rare Collection in gold italic, gold CTA, desktop left placement, mobile centered fit. Header/nav unchanged. Screenshots saved: /app/test_reports/hero_example_style_desktop.jpeg and /app/test_reports/hero_example_style_mobile_fixed.jpeg."
+
 
 metadata:
   created_by: "main_agent"
