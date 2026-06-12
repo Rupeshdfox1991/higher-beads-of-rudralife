@@ -225,13 +225,13 @@ html { scroll-behavior: smooth; }
 .section-title .title-number {
     display: inline-block;
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: .98em;
+    font-size: 1em;
     font-weight: 500;
     line-height: .9;
     letter-spacing: -.015em;
-    color: #f0c94d;
+    color: inherit;
     font-variant-numeric: lining-nums;
-    text-shadow: 0 0 22px rgba(212,175,55,.42);
+    text-shadow: inherit;
     transform: translateY(-0.01em);
     margin-right: .08em;
 }
