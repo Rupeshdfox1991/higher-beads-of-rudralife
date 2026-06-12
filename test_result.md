@@ -156,6 +156,14 @@ backend:
         agent: "testing"
         comment: "Backend regression testing completed after variant-label-sync-v10 update. All 31 tests passed. Verified: (1) DATA_VERSION is variant-label-sync-v10 (2) Seed idempotency correctly checks 21-mukhi variants.0.title == '21 #1' and short_content starts with '21 #1' (server.py line 224) (3) All normal variants have matching button/title labels (21 #1, 22 #1, 23 #1, etc.) and short_content prefixes match the same label pattern (4) Verified 14 total variant labels across all normal products (21-mukhi has 4 variants, 22-mukhi has 1, 23-mukhi has 2, 25-mukhi has 2, etc.) (5) All previous schema checks still pass: Variant eyebrow field with 'Rare Collection XX' format, image_urls field with 2 URLs for normal variants, Nakshatra Mala at order 10 with 5 carousel variants, Indra Mala with 7 carousel variants, 29 Mukhi alignment is image-left (6) Upload endpoint working with all image extensions and correctly rejecting non-image files (7) All 17 backend APIs working correctly: Public endpoints (root, site, products/{slug}, status CRUD) and Admin endpoints (login, me, products update, settings update, image upload/retrieval). No backend blockers found."
 
+      - working: "NA"
+        agent: "main"
+        comment: "Separated button label from content title: Variant now has button_label, DATA_VERSION separate-button-label-v11, buttons use button_label while content heading uses title. Also disabled AdminPage SWR auto revalidation so pasted unsaved edits do not disappear before Save. Needs backend retest."
+
+      - working: true
+        agent: "testing"
+        comment: "Backend regression testing completed after separate-button-label-v11 schema update. All 35 tests passed including 3 new button_label tests. Verified: (1) DATA_VERSION is separate-button-label-v11 (2) Variant model has button_label field populated with correct values like '21 #1' (3) Seed idempotency correctly checks 21-mukhi variants.0.button_label == '21 #1' on server.py line 227 (4) /api/site returns button_label field in all variants (5) PUT /api/admin/products/{slug} successfully updates and persists button_label independently from title/short_content/eyebrow/image_urls - tested with 21-mukhi product, button_label changed to 'Test Button 1' while other fields remained unchanged (6) All 14 normal variant button_labels populated correctly across all products (7) All previous schema checks still pass: Variant eyebrow field with 'Rare Collection XX' format, image_urls field with 2 URLs for normal variants, Nakshatra Mala at order 10 with 5 carousel variants, Indra Mala with 7 carousel variants, 29 Mukhi alignment is image-left, variant title/short_content label sync (8) Upload endpoint working with all image extensions and correctly rejecting non-image files (9) All 17 backend APIs working correctly: Public endpoints (root, site, products/{slug}, status CRUD) and Admin endpoints (login, me, products update, settings update, image upload/retrieval). No backend blockers found."
+
 
 
 frontend:
@@ -193,13 +201,17 @@ frontend:
       - working: true
         agent: "testing"
         comment: "Comprehensive UI testing completed. VERIFIED: (1) Landing page hero visible with banner, header/nav unchanged, hero title has three text lines displayed correctly (Higher Mukhi of / Rudralife / Rare Collection), Inquiry Now button opens modal with WhatsApp number (+91 72088 19922) and valid wa.me link (2) Collection heading displays two lines correctly: 'Higher Mukhi of Rudralife' and 'Rare Collection' with proper span structure (3) 21 Mukhi has 4 variant buttons with correct labels: 21 #1, 21 #2, 21 #3, 21 #4 (4) Clicking variants updates eyebrow/title/content consistently - tested variant 2 shows title '21 #2' and content starts with '21 #2' (5) 29 Mukhi shows variant title '29 #1' and content starts with '29 #1' (6) Nakshatra Mala section exists after 28 Mukhi and before 29 Mukhi with See More link, detail page has carousel with prev/next controls (7) Indra Mala has See More link and detail page carousel (8) Admin login works with credentials from test_credentials.md (9) Admin 21 Mukhi editor shows all required controls: Rare Collection label input, variant title input, two image preview boxes, two URL fields, two upload controls per variant (10) All product fields editable: name, subtitle, short content, full content, deity title/content, benefits, alignment (11) Nakshatra Mala admin has 5 carousel entries with image controls (12) Indra Mala admin has 7 carousel entries with image controls (13) No console errors found. MINOR OBSERVATIONS: 29 Mukhi and carousel images on Nakshatra/Indra detail pages show same image (likely only one image URL populated in backend data, not a code issue). All core functionality working correctly."
+      - working: "NA"
+        agent: "main"
+        comment: "Frontend updated per marked screenshot: product title number uses clean sans-serif numeric styling so 21 doesn't look like 2I, option buttons styled more premium, admin now has separate Button label input and Content title input, and admin auto-refresh overwrite disabled to prevent pasted text from disappearing before save. Needs validation."
+
 
 
 
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 5
+  test_sequence: 6
   run_ui: true
 test_plan:
   current_focus:
@@ -231,5 +243,7 @@ agent_communication:
     message: "User replied Autoanswer, interpreted as permission to run frontend UI testing. Frontend task needs validation for public labels/content matching, admin A-to-Z editable controls, two image slots per variant, Nakshatra/Indra carousel setup, and Inquiry Now modal."
   - agent: "testing"
     message: "Comprehensive frontend UI testing completed successfully. All requested features verified and working: (1) Hero section displays correctly with three text lines, Inquiry Now button opens modal with WhatsApp contact (2) Collection heading shows two lines as expected (3) 21 Mukhi has 4 variant buttons (21 #1 through 21 #4) with consistent eyebrow/title/content updates on click (4) 29 Mukhi displays variant title '29 #1' with matching content prefix (5) Nakshatra Mala positioned correctly after 28 Mukhi and before 29 Mukhi with See More link and detail carousel (6) Indra Mala has See More link and detail carousel (7) Admin login works, all product fields editable (8) 21 Mukhi admin shows Rare Collection label input, variant title input, two image preview boxes, two URL fields, two upload controls per variant (9) Nakshatra Mala admin has 5 carousel entries (10) Indra Mala admin has 7 carousel entries. Minor observation: Some carousel images show same image (backend data has only one image URL populated for those variants). No console errors. All core functionality working correctly."
+  - agent: "testing"
+    message: "Backend regression testing completed after separate-button-label-v11 schema update. All 35 tests passed including 3 new button_label tests. Verified: (1) DATA_VERSION is separate-button-label-v11 (2) Variant model has button_label field populated correctly (3) Seed idempotency checks button_label on server.py line 227 (4) /api/site returns button_label in all variants (5) PUT /api/admin/products/{slug} persists button_label independently from title/short_content/eyebrow/image_urls (6) All 14 normal variant button_labels populated correctly (7) All previous schema checks pass: eyebrow, image_urls, Nakshatra/Indra Mala, 29 Mukhi alignment, label sync (8) Upload endpoint working (9) All 17 backend APIs working correctly. No backend blockers found."
 
 

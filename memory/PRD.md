@@ -64,6 +64,9 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 
 - Added full text-edit controls for variant copy: Rare Collection label/eyebrow, variant button/title (e.g. 21 #4), and variant paragraph are now editable and reflected on public cards. Product name, subtitle/red line, content, detail content, deity text, benefits and layout remain editable from admin.
 
+- Split variant button label from content title: buttons can be edited separately from the heading shown above variant content. Admin auto-revalidation is disabled to protect pasted unsaved edits until the user clicks Save. Product title digits use clean numeric styling and variant buttons have premium styling.
+
+
 
 
 

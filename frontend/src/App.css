@@ -218,17 +218,19 @@ html { scroll-behavior: smooth; }
     text-align: center;
     color: var(--rudra-gold);
     text-shadow: 0 0 18px rgba(212,175,55,.32);
-
-.section-title .title-number {
-    font-size: 1.45em;
-    line-height: .7;
-    letter-spacing: -.035em;
-    color: #f0c94d;
-    text-shadow: 0 0 22px rgba(212,175,55,.42);
-}
-
     font-size: clamp(2.15rem, 5vw, 4.5rem);
     margin: 0 0 clamp(24px, 4vw, 46px);
+}
+
+.section-title .title-number {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1em;
+    font-weight: 700;
+    line-height: .9;
+    letter-spacing: .02em;
+    color: #f0c94d;
+    font-variant-numeric: lining-nums tabular-nums;
+    text-shadow: 0 0 22px rgba(212,175,55,.42);
 }
 
 .product-row, .detail-grid {
@@ -294,21 +296,23 @@ html { scroll-behavior: smooth; }
 }
 
 .option-buttons button {
-    border: 0;
+    border: 1px solid rgba(255, 226, 142, .38);
     cursor: pointer;
-    border-radius: 999px;
-    background: var(--rudra-red);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #8f1f20, #ba4b36 52%, #7c1819);
     color: white;
-    padding: 12px 18px;
-    font-weight: 800;
-    box-shadow: 0 10px 24px rgba(158,42,43,.18);
+    padding: 14px 20px;
+    min-width: 92px;
+    font-weight: 900;
+    letter-spacing: .02em;
+    box-shadow: 0 14px 30px rgba(158,42,43,.24), inset 0 1px 0 rgba(255,255,255,.18);
     transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
 }
 
 .option-buttons button:hover, .option-buttons button.active {
     transform: translateY(-2px);
-    background: linear-gradient(135deg, var(--rudra-red), #d7694d);
-    box-shadow: 0 14px 30px rgba(158,42,43,.28);
+    background: linear-gradient(135deg, #a52b2b, #d86b4f 55%, #8f1f20);
+    box-shadow: 0 18px 36px rgba(158,42,43,.34), 0 0 0 2px rgba(212,175,55,.35);
 }
 
 .inline-inquiry { margin-top: 18px; }

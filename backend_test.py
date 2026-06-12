@@ -458,7 +458,8 @@ def test_variant_eyebrow_update(token, slug, original_product):
                 "image_url": variant.get("image_url"),
                 "short_content": variant.get("short_content"),
                 "image_urls": variant.get("image_urls", []),
-                "eyebrow": f"Test Eyebrow {i + 1:02d}"  # Update eyebrow
+                "eyebrow": f"Test Eyebrow {i + 1:02d}",  # Update eyebrow
+                "button_label": variant.get("button_label", "")  # Keep button_label
             }
             updated_variants.append(updated_variant)
         
@@ -526,21 +527,128 @@ def test_variant_eyebrow_update(token, slug, original_product):
         return None
 
 
+def test_variant_button_label_update(token, slug, original_product):
+    """Test PUT /api/admin/products/{slug} - Update variant button_label independently"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        
+        # Get original variants
+        original_variants = original_product.get("variants", [])
+        if not original_variants:
+            log_test(f"PUT /api/admin/products/{slug} - Update variant button_label", False, 
+                    "No variants found in product")
+            return None
+        
+        # Create updated variants with modified button_label but keep title/short_content/eyebrow/image_urls same
+        updated_variants = []
+        for i, variant in enumerate(original_variants):
+            updated_variant = {
+                "id": variant.get("id"),
+                "title": variant.get("title"),  # Keep title same
+                "image_url": variant.get("image_url"),
+                "short_content": variant.get("short_content"),  # Keep short_content same
+                "image_urls": variant.get("image_urls", []),  # Keep image_urls same
+                "eyebrow": variant.get("eyebrow", ""),  # Keep eyebrow same
+                "button_label": f"Test Button {i + 1}"  # Update button_label only
+            }
+            updated_variants.append(updated_variant)
+        
+        # Update product with modified variants
+        payload = {
+            "title": original_product["title"],
+            "subtitle": original_product["subtitle"],
+            "image_url": original_product["image_url"],
+            "summary": original_product["summary"],
+            "full_content": original_product["full_content"],
+            "deity_title": original_product.get("deity_title", "Sacred Association"),
+            "deity_content": original_product.get("deity_content", ""),
+            "benefits": original_product.get("benefits", []),
+            "alignment": original_product["alignment"],
+            "show_variants": original_product["show_variants"],
+            "variants": updated_variants
+        }
+        
+        response = requests.put(f"{BASE_URL}/admin/products/{slug}", 
+                               json=payload, headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            
+            # Verify the button_label was updated independently
+            updated_product_variants = data.get("variants", [])
+            if updated_product_variants:
+                first_variant = updated_product_variants[0]
+                button_label = first_variant.get("button_label", "")
+                title = first_variant.get("title", "")
+                short_content = first_variant.get("short_content", "")
+                eyebrow = first_variant.get("eyebrow", "")
+                image_urls = first_variant.get("image_urls", [])
+                
+                # Check button_label was updated
+                if button_label == "Test Button 1":
+                    # Check other fields remained unchanged
+                    original_first = original_variants[0]
+                    if (title == original_first.get("title") and 
+                        short_content == original_first.get("short_content") and
+                        eyebrow == original_first.get("eyebrow") and
+                        image_urls == original_first.get("image_urls", [])):
+                        log_test(f"PUT /api/admin/products/{slug} - Update variant button_label independently", True, 
+                                f"button_label updated to '{button_label}' while title/short_content/eyebrow/image_urls remained unchanged")
+                    else:
+                        log_test(f"PUT /api/admin/products/{slug} - Update variant button_label independently", False, 
+                                "button_label updated but other fields also changed unexpectedly")
+                        all_passed = False
+                    
+                    # Restore original button_label values
+                    restore_payload = {
+                        "title": original_product["title"],
+                        "subtitle": original_product["subtitle"],
+                        "image_url": original_product["image_url"],
+                        "summary": original_product["summary"],
+                        "full_content": original_product["full_content"],
+                        "deity_title": original_product.get("deity_title", "Sacred Association"),
+                        "deity_content": original_product.get("deity_content", ""),
+                        "benefits": original_product.get("benefits", []),
+                        "alignment": original_product["alignment"],
+                        "show_variants": original_product["show_variants"],
+                        "variants": original_variants
+                    }
+                    requests.put(f"{BASE_URL}/admin/products/{slug}", 
+                               json=restore_payload, headers=headers, timeout=10)
+                    
+                    return data
+                else:
+                    log_test(f"PUT /api/admin/products/{slug} - Update variant button_label independently", False, 
+                            f"Expected button_label 'Test Button 1', got '{button_label}'")
+                    return None
+            else:
+                log_test(f"PUT /api/admin/products/{slug} - Update variant button_label independently", False, 
+                        "No variants in response")
+                return None
+        else:
+            log_test(f"PUT /api/admin/products/{slug} - Update variant button_label independently", False, 
+                    f"Status code: {response.status_code}, Response: {response.text}")
+            return None
+    except Exception as e:
+        log_test(f"PUT /api/admin/products/{slug} - Update variant button_label independently", False, f"Exception: {str(e)}")
+        return None
+
+
 def test_schema_changes(site_data):
-    """Test new schema changes for variant-label-sync-v10"""
+    """Test new schema changes for separate-button-label-v11"""
     if not site_data:
         log_test("Schema validation", False, "No site data available")
         return False
     
     all_passed = True
     
-    # Test 1: Verify DATA_VERSION is variant-label-sync-v10
+    # Test 1: Verify DATA_VERSION is separate-button-label-v11
     settings = site_data.get("settings", {})
     data_version = settings.get("data_version")
-    if data_version == "variant-label-sync-v10":
+    if data_version == "separate-button-label-v11":
         log_test("DATA_VERSION check", True, f"DATA_VERSION is {data_version}")
     else:
-        log_test("DATA_VERSION check", False, f"Expected variant-label-sync-v10, got {data_version}")
+        log_test("DATA_VERSION check", False, f"Expected separate-button-label-v11, got {data_version}")
         all_passed = False
     
     products = site_data.get("products", [])
@@ -743,6 +851,72 @@ def test_schema_changes(site_data):
         log_test("All normal variants label sync check", True, 
                 f"All {checked_count} variant labels and content prefixes match correctly")
     
+    # Test 11: Verify Variant model has button_label field (NEW for separate-button-label-v11)
+    has_button_label_field = False
+    button_label_value = None
+    for product in products:
+        variants = product.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            if "button_label" in first_variant:
+                has_button_label_field = True
+                button_label_value = first_variant.get("button_label")
+                break
+    
+    if has_button_label_field:
+        log_test("Variant model has button_label field", True, f"Field exists with value: '{button_label_value}'")
+    else:
+        log_test("Variant model has button_label field", False, "button_label field not found in variants")
+        all_passed = False
+    
+    # Test 12: Verify 21-mukhi variant button_label is "21 #1" (seed idempotency check)
+    if mukhi_21:
+        variants = mukhi_21.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            button_label = first_variant.get("button_label", "")
+            
+            if button_label == "21 #1":
+                log_test("21-mukhi variant button_label check", True, f"First variant button_label is '{button_label}'")
+            else:
+                log_test("21-mukhi variant button_label check", False, f"Expected '21 #1', got '{button_label}'")
+                all_passed = False
+        else:
+            log_test("21-mukhi variant button_label check", False, "No variants found in 21-mukhi")
+            all_passed = False
+    else:
+        log_test("21-mukhi variant button_label check", False, "21-mukhi product not found")
+        all_passed = False
+    
+    # Test 13: Verify button_label is populated separately from title for all normal variants
+    button_label_populated = True
+    button_label_count = 0
+    for product in normal_products:
+        slug = product.get("slug")
+        variants = product.get("variants", [])
+        
+        for i, variant in enumerate(variants):
+            button_label = variant.get("button_label", "")
+            title = variant.get("title", "")
+            
+            # Extract mukhi number from product title
+            product_title = product.get("title", "")
+            mukhi_number = product_title.split(" ")[0] if product_title else ""
+            expected_label = f"{mukhi_number} #{i + 1}"
+            
+            # Check if button_label is populated and matches expected pattern
+            if button_label == expected_label:
+                button_label_count += 1
+            else:
+                log_test(f"Button label population - {slug} variant {i+1}", False, 
+                        f"Expected button_label '{expected_label}', got '{button_label}'")
+                button_label_populated = False
+                all_passed = False
+    
+    if button_label_populated:
+        log_test("All normal variants button_label population check", True, 
+                f"All {button_label_count} variant button_labels populated correctly")
+    
     return all_passed
 
 def print_summary():
@@ -791,7 +965,7 @@ def main():
     print()
     
     # Test schema changes
-    print("Testing Schema Changes (variant-label-sync-v10)...")
+    print("Testing Schema Changes (separate-button-label-v11)...")
     print("-" * 80)
     test_schema_changes(site_data)
     
@@ -812,6 +986,9 @@ def main():
             
             # Test variant eyebrow update
             test_variant_eyebrow_update(token, first_product["slug"], first_product)
+            
+            # Test variant button_label update (NEW for separate-button-label-v11)
+            test_variant_button_label_update(token, first_product["slug"], first_product)
         
         # Test update settings
         if site_data and site_data.get("settings"):

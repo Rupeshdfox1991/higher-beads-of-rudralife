@@ -148,7 +148,7 @@ const ProductSection = ({ product, index, settings }) => {
               <div className="option-buttons" data-testid={`option-buttons-${product.slug}`}>
                 {product.variants.map((variant, optionIndex) => (
                   <button key={variant.id || variant.title} className={activeIndex === optionIndex ? "active" : ""} data-testid={`option-button-${product.slug}-${optionIndex}`} onClick={() => switchOption(optionIndex)}>
-                    {variant.title || `${productNumber} #${optionIndex + 1}`}
+                    {variant.button_label || variant.title || `${productNumber} #${optionIndex + 1}`}
                   </button>
                 ))}
               </div>
@@ -315,7 +315,7 @@ const Home = () => {
   );
 };
 
-const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", image_url: "", image_urls: ["", ""], short_content: "", eyebrow: "" });
+const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", button_label: "", image_url: "", image_urls: ["", ""], short_content: "", eyebrow: "" });
 
 const toAbsoluteUrl = (url) => url?.startsWith("/api/") ? `${BACKEND_URL}${url}` : url;
 
@@ -324,7 +324,12 @@ const AdminPage = () => {
   const [token, setToken] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { data: site, mutate } = useSWR(`${API}/site`, fetcher);
+  const { data: site, mutate } = useSWR(`${API}/site`, fetcher, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    dedupingInterval: 60000,
+  });
   const [selectedSlug, setSelectedSlug] = useState("");
   const [message, setMessage] = useState("");
 
@@ -511,7 +516,8 @@ const AdminPage = () => {
                 {(selectedProduct.variants || []).map((variant, index) => (
                   <div className="variant-edit-row" key={variant.id || index} data-testid={`variant-edit-row-${index}`}>
                     <input data-testid={`variant-eyebrow-input-${index}`} placeholder={`Rare Collection ${String(index + 1).padStart(2, "0")}`} value={variant.eyebrow || ""} onChange={(e) => updateVariant(index, "eyebrow", e.target.value)} />
-                    <input data-testid={`variant-title-input-${index}`} placeholder="Variant title / button text (e.g. 21 #1)" value={variant.title} onChange={(e) => updateVariant(index, "title", e.target.value)} />
+                    <input data-testid={`variant-button-label-input-${index}`} placeholder="Button label only (e.g. 21 #1)" value={variant.button_label || ""} onChange={(e) => updateVariant(index, "button_label", e.target.value)} />
+                    <input data-testid={`variant-title-input-${index}`} placeholder="Content title under red line (e.g. 21 Mukhi #1)" value={variant.title} onChange={(e) => updateVariant(index, "title", e.target.value)} />
                     <div className="variant-image-pair" data-testid={`variant-image-pair-${index}`}>
                       {[0, 1].map((imageIndex) => {
                         const slotUrl = (variant.image_urls?.length ? variant.image_urls : [variant.image_url || "", ""])[imageIndex] || "";
