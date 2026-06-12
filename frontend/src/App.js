@@ -34,11 +34,32 @@ const LoadingState = () => (
   </div>
 );
 
-const ProductImage = ({ src, alt, testId, compact = false }) => (
-  <div className={`product-image-frame ${compact ? "compact" : ""}`} data-testid={`${testId}-frame`}>
-    <img src={src} alt={alt} data-testid={testId} />
-  </div>
-);
+const getVariantImages = (variant) => (variant?.image_urls?.length ? variant.image_urls : [variant?.image_url]).filter(Boolean);
+
+const getProductNumber = (product) => product?.title?.match(/^\d+/)?.[0] || product?.title?.split(" ")?.[0] || "";
+
+const isMalaProduct = (product) => ["indramala", "nakshatra-mala"].includes(product?.slug);
+
+const ProductTitle = ({ product }) => {
+  const match = product.title.match(/^(\d+)(.*)$/);
+  if (!match) return product.title;
+  return <><span className="title-number">{match[1]}</span>{match[2]}</>;
+};
+
+const ProductImage = ({ src, images = [], alt, testId, compact = false }) => {
+  const slides = useMemo(() => (images?.length ? images : [src]).filter(Boolean), [images, src]);
+  const [slideIndex, setSlideIndex] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setSlideIndex((current) => (slides.length > 1 ? (current + 1) % slides.length : 0)), 2600);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+  const activeSrc = slides[slideIndex % Math.max(slides.length, 1)] || src;
+  return (
+    <div className={`product-image-frame ${compact ? "compact" : ""}`} data-testid={`${testId}-frame`}>
+      <img key={activeSrc} src={activeSrc} alt={alt} data-testid={testId} />
+    </div>
+  );
+};
 
 const BrownLogoText = ({ testId = "brown-logo-text" }) => (
   <div className="brown-logo-text" data-testid={testId}>Rudralife®</div>
@@ -85,7 +106,7 @@ const Hero = ({ settings, onInquiry }) => (
     <img src={settings?.banner_url} alt="Rudralife Higher Mukhi Rare Collection" data-testid="hero-banner-image" />
     <div className="hero-overlay" data-testid="hero-content">
       <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={16} /> Rudralife Sacred Collection</div>
-      <h1 data-testid="hero-title"><span>Higher Mukhi of Rudralife</span><span>Rare Collection</span></h1>
+      <h1 data-testid="hero-title"><span>Higher Mukhi of</span><span>Rudralife</span><span>Rare Collection</span></h1>
       <p data-testid="hero-subtitle">From 21 Mukhi to 29 Mukhi — premium, guided sacred beads.</p>
       <button className="hero-button" data-testid="hero-inquiry-button" onClick={onInquiry}>Inquiry Now <ArrowRight size={16} /></button>
     </div>
@@ -95,26 +116,28 @@ const Hero = ({ settings, onInquiry }) => (
 const ProductSection = ({ product, index, settings }) => {
   const imageFirst = product.alignment === "image-left";
   const [activeIndex, setActiveIndex] = useState(0);
-  const isIndra = product.slug === "indramala";
-  const activeOption = !isIndra && product.variants?.length ? product.variants[activeIndex] : null;
-  const displayImage = activeOption?.image_url || product.image_url;
+  const isMala = isMalaProduct(product);
+  const activeOption = !isMala && product.variants?.length ? product.variants[activeIndex] : null;
+  const displayImages = getVariantImages(activeOption);
+  const displayImage = displayImages[0] || activeOption?.image_url || product.image_url;
   const displayTitle = activeOption && product.variants.length > 1 ? activeOption.title : product.subtitle;
   const displaySummary = activeOption?.short_content || product.summary;
+  const productNumber = getProductNumber(product);
   const switchOption = (optionIndex) => {
     setActiveIndex(optionIndex);
   };
   return (
     <section className="product-section" data-testid={`product-section-${product.slug}`}>
-      <h2 className="section-title" data-testid={`product-title-${product.slug}`}>{product.title}</h2>
-      <div className={`product-row ${!imageFirst ? "reverse" : ""} ${isIndra ? "indra-row" : ""}`} data-testid={`product-row-${product.slug}`}>
+      <h2 className="section-title" data-testid={`product-title-${product.slug}`}><ProductTitle product={product} /></h2>
+      <div className={`product-row ${!imageFirst ? "reverse" : ""} ${isMala ? "indra-row" : ""}`} data-testid={`product-row-${product.slug}`}>
         <div className="option-visual-shell" key={`${product.slug}-${activeIndex}-image`} data-testid={`option-visual-${product.slug}`}>
-          {isIndra ? <IndraCarousel product={product} compact /> : <ProductImage src={displayImage} alt={displayTitle} testId={`product-image-${product.slug}`} />}
+          {isMala ? <IndraCarousel product={product} compact /> : <ProductImage src={displayImage} images={displayImages} alt={displayTitle} testId={`product-image-${product.slug}`} />}
         </div>
         <div className="product-copy option-copy-shell" key={`${product.slug}-${activeIndex}-copy`} data-testid={`product-content-${product.slug}`}>
-          <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>Rare Collection {String(isIndra ? index + 1 : activeIndex + 1).padStart(2, "0")}</p>
+          <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>Rare Collection {String(isMala ? index + 1 : activeIndex + 1).padStart(2, "0")}</p>
           <h3 data-testid={`product-subtitle-${product.slug}`}>{displayTitle}</h3>
           <p data-testid={`product-summary-${product.slug}`}>{displaySummary}</p>
-          {isIndra ? (
+          {isMala ? (
             <Link className="see-more" data-testid={`see-more-button-${product.slug}`} to={`/collection/${product.slug}`}>
               <span className="gold-line" /> See More <ArrowRight size={18} />
             </Link>
@@ -123,7 +146,7 @@ const ProductSection = ({ product, index, settings }) => {
               <div className="option-buttons" data-testid={`option-buttons-${product.slug}`}>
                 {product.variants.map((variant, optionIndex) => (
                   <button key={variant.id || variant.title} className={activeIndex === optionIndex ? "active" : ""} data-testid={`option-button-${product.slug}-${optionIndex}`} onClick={() => switchOption(optionIndex)}>
-                    Option {String.fromCharCode(65 + optionIndex)}
+                    {productNumber} #{optionIndex + 1}
                   </button>
                 ))}
               </div>
@@ -136,18 +159,19 @@ const ProductSection = ({ product, index, settings }) => {
 };
 
 const IndraCarousel = ({ product, compact = false }) => {
-  const slides = product.variants?.length ? product.variants : [{ title: product.title, image_url: product.image_url, short_content: product.summary }];
+  const slides = product.variants?.length ? product.variants : [{ title: product.title, image_url: product.image_url, short_content: product.summary, image_urls: [product.image_url] }];
   const [slideIndex, setSlideIndex] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setSlideIndex((current) => (current + 1) % slides.length), 2000);
+    const timer = setInterval(() => setSlideIndex((current) => (current + 1) % slides.length), 2400);
     return () => clearInterval(timer);
   }, [slides.length]);
   const go = (direction) => setSlideIndex((current) => (current + direction + slides.length) % slides.length);
   const slide = slides[slideIndex];
+  const slideImage = getVariantImages(slide)[0] || slide.image_url;
   return (
     <div className={`indra-carousel ${compact ? "compact-carousel" : ""}`} data-testid="indra-carousel">
       <button className="carousel-arrow left" data-testid="indra-carousel-prev" onClick={() => go(-1)}><ChevronLeft size={24} /></button>
-      <img key={slide.image_url} src={slide.image_url} alt={slide.title} data-testid="indra-carousel-image" />
+      <img key={`${slide.title}-${slideImage}`} src={slideImage} alt={slide.title} data-testid="indra-carousel-image" />
       <button className="carousel-arrow right" data-testid="indra-carousel-next" onClick={() => go(1)}><ChevronRight size={24} /></button>
       <div className="carousel-caption" data-testid="indra-carousel-caption">{slide.title}</div>
     </div>
@@ -187,7 +211,7 @@ const ProductDetailPage = () => {
 
       <main className="detail-content-wrap" data-testid="detail-content-wrap">
         <div className="detail-grid detail-main-grid" data-testid={`detail-grid-${product.slug}`}>
-          {product.slug === "indramala" ? <IndraCarousel product={product} /> : <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />}
+          {isMalaProduct(product) ? <IndraCarousel product={product} /> : <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />}
           <div className="detail-copy" data-testid={`detail-content-${product.slug}`}>
             <p className="eyebrow" data-testid={`detail-certified-${product.slug}`}>Lab-Certified • Expert Guided • Rare Selection</p>
             <h2 data-testid={`detail-heading-${product.slug}`}>About {product.title}</h2>
@@ -210,7 +234,7 @@ const ProductDetailPage = () => {
           <div className="variant-grid detail-variant-grid" data-testid={`variant-grid-${product.slug}`}>
             {product.variants.map((variant, variantIndex) => (
               <button className="variant-card" key={variant.id || variant.title} data-testid={`variant-card-${product.slug}-${variantIndex}`} onClick={() => setInquiryProduct({ ...product, title: variant.title })}>
-                <ProductImage src={variant.image_url} alt={variant.title} testId={`variant-image-${product.slug}-${variantIndex}`} compact />
+                <ProductImage src={variant.image_url} images={getVariantImages(variant)} alt={variant.title} testId={`variant-image-${product.slug}-${variantIndex}`} compact />
                 <div data-testid={`variant-content-${product.slug}-${variantIndex}`}>
                   <h4 data-testid={`variant-title-${product.slug}-${variantIndex}`}>{variant.title}</h4>
                   <p data-testid={`variant-summary-${product.slug}-${variantIndex}`}>{variant.short_content}</p>
@@ -275,7 +299,7 @@ const Home = () => {
       <main id="collection" className="collection" data-testid="collection-main">
         <div className="intro" data-testid="collection-intro">
           <p className="eyebrow" data-testid="collection-eyebrow">Sacred • Premium • Rare</p>
-          <h2 data-testid="collection-title">Higher Mukhi of Rudralife Rare Collection</h2>
+          <h2 data-testid="collection-title"><span>Higher Mukhi of Rudralife</span><span>Rare Collection</span></h2>
           <p data-testid="collection-description">Each product opens into a dedicated detail page with a complete description, sacred association, benefits, inner product options and inquiry guidance.</p>
         </div>
         {site.products.map((product, index) => (
@@ -289,7 +313,7 @@ const Home = () => {
   );
 };
 
-const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", image_url: "", short_content: "" });
+const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", image_url: "", image_urls: ["", ""], short_content: "" });
 
 const toAbsoluteUrl = (url) => url?.startsWith("/api/") ? `${BACKEND_URL}${url}` : url;
 
@@ -304,6 +328,18 @@ const AdminPage = () => {
 
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const isLoggedIn = Boolean(token);
+
+  const updateVariantImageUrl = (variantIndex, imageIndex, value) => {
+    const variant = selectedProduct.variants?.[variantIndex] || emptyVariant();
+    const imageUrls = [...(variant.image_urls?.length ? variant.image_urls : [variant.image_url || "", ""] )];
+    while (imageUrls.length <= imageIndex) imageUrls.push("");
+    imageUrls[imageIndex] = value;
+    const nextVariant = { ...variant, image_urls: imageUrls, image_url: imageUrls[0] || variant.image_url || "" };
+    const variants = [...(selectedProduct.variants || [])];
+    variants[variantIndex] = nextVariant;
+    updateSelected("variants", variants);
+  };
+
   const selectedProduct = site?.products?.find((item) => item.slug === selectedSlug) || site?.products?.[0];
 
   const login = async (event) => {
@@ -471,10 +507,16 @@ const AdminPage = () => {
                 </div>
                 {(selectedProduct.variants || []).map((variant, index) => (
                   <div className="variant-edit-row" key={variant.id || index} data-testid={`variant-edit-row-${index}`}>
-                    <img className="variant-preview" src={variant.image_url} alt={variant.title} data-testid={`variant-preview-${index}`} />
+                    <img className="variant-preview" src={getVariantImages(variant)[0] || variant.image_url} alt={variant.title} data-testid={`variant-preview-${index}`} />
                     <input data-testid={`variant-title-input-${index}`} placeholder="Option title" value={variant.title} onChange={(e) => updateVariant(index, "title", e.target.value)} />
-                    <input data-testid={`variant-image-input-${index}`} placeholder="Image URL" value={variant.image_url} onChange={(e) => updateVariant(index, "image_url", e.target.value)} />
-                    <label className="mini-upload" data-testid={`variant-upload-label-${index}`}><Upload size={15} /> Upload Image<input data-testid={`variant-upload-input-${index}`} type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateVariant(index, "image_url", url))} /></label>
+                    <div className="variant-image-pair" data-testid={`variant-image-pair-${index}`}>
+                      {[0, 1].map((imageIndex) => (
+                        <div className="variant-image-slot" key={imageIndex} data-testid={`variant-image-slot-${index}-${imageIndex}`}>
+                          <input data-testid={`variant-image-input-${index}-${imageIndex}`} placeholder={`Image ${imageIndex + 1} URL`} value={(variant.image_urls?.length ? variant.image_urls : [variant.image_url || "", ""])[imageIndex] || ""} onChange={(e) => updateVariantImageUrl(index, imageIndex, e.target.value)} />
+                          <label className="mini-upload" data-testid={`variant-upload-label-${index}-${imageIndex}`}><Upload size={15} /> Upload Image {imageIndex + 1}<input data-testid={`variant-upload-input-${index}-${imageIndex}`} type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateVariantImageUrl(index, imageIndex, url))} /></label>
+                        </div>
+                      ))}
+                    </div>
                     <button className="remove-option" data-testid={`variant-remove-button-${index}`} onClick={() => removeVariant(index)}>Remove Option</button>
                     <textarea data-testid={`variant-content-input-${index}`} placeholder="Short content" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
                   </div>

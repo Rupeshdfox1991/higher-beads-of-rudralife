@@ -327,6 +327,122 @@ def test_get_uploaded_image(filename):
         log_test(f"GET /api/uploads/{filename} - Get uploaded image", False, f"Exception: {str(e)}")
         return False
 
+def test_schema_changes(site_data):
+    """Test new schema changes for nakshatra-variant-carousel-v8"""
+    if not site_data:
+        log_test("Schema validation", False, "No site data available")
+        return False
+    
+    all_passed = True
+    
+    # Test 1: Verify DATA_VERSION is nakshatra-variant-carousel-v8
+    settings = site_data.get("settings", {})
+    data_version = settings.get("data_version")
+    if data_version == "nakshatra-variant-carousel-v8":
+        log_test("DATA_VERSION check", True, f"DATA_VERSION is {data_version}")
+    else:
+        log_test("DATA_VERSION check", False, f"Expected nakshatra-variant-carousel-v8, got {data_version}")
+        all_passed = False
+    
+    products = site_data.get("products", [])
+    
+    # Test 2: Verify Nakshatra Mala exists after 28 Mukhi
+    nakshatra_mala = None
+    mukhi_28 = None
+    for product in products:
+        if product.get("slug") == "nakshatra-mala":
+            nakshatra_mala = product
+        if product.get("slug") == "28-mukhi":
+            mukhi_28 = product
+    
+    if nakshatra_mala:
+        if nakshatra_mala.get("order") == 10:
+            log_test("Nakshatra Mala exists", True, f"Found at order {nakshatra_mala.get('order')}")
+        else:
+            log_test("Nakshatra Mala exists", False, f"Expected order 10, got {nakshatra_mala.get('order')}")
+            all_passed = False
+    else:
+        log_test("Nakshatra Mala exists", False, "Nakshatra Mala not found in products")
+        all_passed = False
+    
+    # Test 3: Verify Indra Mala has 7 carousel variants
+    indra_mala = None
+    for product in products:
+        if product.get("slug") == "indramala":
+            indra_mala = product
+            break
+    
+    if indra_mala:
+        variants = indra_mala.get("variants", [])
+        if len(variants) == 7:
+            log_test("Indra Mala carousel variants", True, f"Has {len(variants)} variants")
+        else:
+            log_test("Indra Mala carousel variants", False, f"Expected 7 variants, got {len(variants)}")
+            all_passed = False
+    else:
+        log_test("Indra Mala carousel variants", False, "Indra Mala not found")
+        all_passed = False
+    
+    # Test 4: Verify normal variants have two image_urls
+    normal_product = None
+    for product in products:
+        if product.get("slug") == "21-mukhi":
+            normal_product = product
+            break
+    
+    if normal_product:
+        variants = normal_product.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            image_urls = first_variant.get("image_urls", [])
+            if len(image_urls) == 2:
+                log_test("Normal variant image_urls", True, f"Variant has {len(image_urls)} image URLs")
+            else:
+                log_test("Normal variant image_urls", False, f"Expected 2 image URLs, got {len(image_urls)}")
+                all_passed = False
+        else:
+            log_test("Normal variant image_urls", False, "No variants found in 21-mukhi")
+            all_passed = False
+    else:
+        log_test("Normal variant image_urls", False, "21-mukhi product not found")
+        all_passed = False
+    
+    # Test 5: Verify 29 Mukhi alignment is image-left
+    mukhi_29 = None
+    for product in products:
+        if product.get("slug") == "29-mukhi":
+            mukhi_29 = product
+            break
+    
+    if mukhi_29:
+        alignment = mukhi_29.get("alignment")
+        if alignment == "image-left":
+            log_test("29 Mukhi alignment", True, f"Alignment is {alignment}")
+        else:
+            log_test("29 Mukhi alignment", False, f"Expected image-left, got {alignment}")
+            all_passed = False
+    else:
+        log_test("29 Mukhi alignment", False, "29-mukhi product not found")
+        all_passed = False
+    
+    # Test 6: Verify Variant model has image_urls field (check any variant)
+    has_image_urls_field = False
+    for product in products:
+        variants = product.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            if "image_urls" in first_variant:
+                has_image_urls_field = True
+                break
+    
+    if has_image_urls_field:
+        log_test("Variant model has image_urls field", True, "Field exists in variant schema")
+    else:
+        log_test("Variant model has image_urls field", False, "image_urls field not found in variants")
+        all_passed = False
+    
+    return all_passed
+
 def print_summary():
     """Print test summary"""
     print("\n" + "="*80)
@@ -369,6 +485,13 @@ def main():
     # Test status endpoints
     test_create_status_check()
     test_get_status_checks()
+    
+    print()
+    
+    # Test schema changes
+    print("Testing Schema Changes (nakshatra-variant-carousel-v8)...")
+    print("-" * 80)
+    test_schema_changes(site_data)
     
     print()
     

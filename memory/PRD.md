@@ -58,3 +58,6 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 
 - Refined hero typography to match user-provided example style without copying example text: current Rudralife heading/content remains, with prominent serif styling, gold Rare Collection emphasis, gold Inquiry Now CTA, and centered mobile fit. Header navigation remains unchanged.
 
+- Added Nakshatra Mala after 28 Mukhi with Indra-style See More/detail carousel; Indra Mala now seeds 7 carousel images. Normal product variants now support two images per option and auto-scroll on public cards/detail variant cards. Variant labels changed from Option A/B/C to mukhi-based labels like 21 #1.
+
+

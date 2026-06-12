@@ -38,7 +38,7 @@ DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 BANNER_URL = "https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "new-banner-hero-cta-v7"
+DATA_VERSION = "nakshatra-variant-carousel-v8"
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
@@ -68,6 +68,7 @@ class Variant(BaseModel):
     title: str
     image_url: str
     short_content: str
+    image_urls: List[str] = Field(default_factory=list)
 
 
 def option_label(index: int) -> str:
@@ -152,7 +153,8 @@ def create_products() -> List[Product]:
         ("26-mukhi", 7, "26 Mukhi Rudraksha", "For Authority, Abundance & Protection", RUDRA_IMAGES["variant_a"], "A rare collection highlight with a luxurious gold-bordered presentation.", "The 26 Mukhi Rudraksha is positioned for clients who appreciate authority, abundance and protective grace in one premium product story. It should be presented with careful language, expert verification and a personalised recommendation approach, especially when paired with gold, diamonds or a bespoke setting.", "Divine Authority — Command with Balance", "This bead can be introduced through the theme of divine authority: the ability to lead, protect, decide and grow while staying aligned with higher purpose. The devotional framing makes it suitable for business leaders, collectors and serious spiritual seekers.", ["Highlights authority, protection and abundance", "Strong product for bespoke jewellery presentation", "Suitable for clients seeking premium guided selection", "Admin can refine all claims based on Rudralife-approved tradition"]),
         ("27-mukhi", 8, "27 Mukhi Rudraksha", "For Divine Confidence & Rare Collector Value", RUDRA_IMAGES["variant_b"], "A premium higher mukhi display piece for sacred collectors.", "The 27 Mukhi Rudraksha is a rare showcase product that should feel private, premium and consultation-driven. Its landing page role is to create desire, trust and confidence before moving the client to direct recommendation. The product content can later be expanded with exact measurements, origin and setting details.", "Nakshatra Symbolism — Cosmic Order", "The number 27 naturally evokes the symbolism of the nakshatras, the lunar mansions used in Vedic tradition. This makes the bead’s story powerful for cosmic order, timing, clarity and the feeling of being guided by a larger spiritual rhythm.", ["Creates a refined cosmic and collector-focused story", "Encourages confidence and premium enquiry", "Useful for advanced seekers who appreciate Vedic symbolism", "Variant cards can display multiple settings or photographs"]),
         ("28-mukhi", 9, "28 Mukhi Rudraksha", "For Spiritual Power & Luxurious Rarity", RUDRA_IMAGES["mala"], "A rare premium listing designed for guided enquiry and expert recommendation.", "The 28 Mukhi Rudraksha is designed here as a luxury rare-collection product with a strong emphasis on private guidance. The content should inspire trust without overpromising. It can be updated from admin with the final spiritual note, certification, diamond details, gold setting and availability status.", "Sacred Expansion — Power with Devotion", "The 28 Mukhi can be framed as sacred expansion: a product that represents growth, devotion, protection and a higher sense of purpose. This makes it ideal for clients who want both rarity and a deeply respectful spiritual narrative.", ["Premium positioning for private recommendation", "Supports a luxury spiritual product experience", "Encourages WhatsApp consultation before purchase", "Admin can add exact product proof and final language"]),
-        ("29-mukhi", 10, "29 Mukhi Rudraksha", "For Supreme Rarity & Bespoke Recommendation", RUDRA_IMAGES["21"], "The top rare collection listing for private enquiry and curated recommendation.", "The 29 Mukhi Rudraksha is presented as the pinnacle of this rare collection page. It should feel bespoke, discreet and extraordinary. The page gives enough information to inspire enquiry while leaving final selection, authenticity, price and recommendation for a personal conversation with Rudralife’s team.", "Supreme Rare Energy — Bespoke Guidance", "As the final product in this sequence, the 29 Mukhi is best framed as a supreme rare-energy bead requiring respectful handling and expert-led recommendation. Its divine association can be finalised by Rudralife based on the lineage and product documentation used for the actual bead.", ["Top-tier rare collection product for serious buyers", "Best suited for private, expert-led consultation", "Allows bespoke details like diamonds, gold and certification", "Creates a premium endpoint for the landing page journey"]),
+        ("nakshatra-mala", 10, "Nakshatra Mala", "For Cosmic Alignment & Guided Sacred Rhythm", RUDRA_IMAGES["variant_b"], "A premium mala presentation inspired by nakshatra symbolism and curated guidance.", "Nakshatra Mala is introduced as a rare sacred mala for clients who appreciate cosmic order, meaningful arrangement and guided recommendation. This section is designed like Indra Mala with a dedicated detail page and carousel so the admin can upload multiple photographs, close-ups and hand-held views for a premium presentation.", "Nakshatra Symbolism — Cosmic Order", "The nakshatras represent the lunar rhythm and cosmic timing in Vedic tradition. Nakshatra Mala can be presented as a refined spiritual piece for seekers who want alignment, clarity and a sacred mala experience connected with cosmic guidance.", ["Dedicated mala-style product after 28 Mukhi", "Supports multiple carousel photographs", "Ideal for premium guided consultation", "Content and photos can be fully edited from admin"]),
+        ("29-mukhi", 11, "29 Mukhi Rudraksha", "For Supreme Rarity & Bespoke Recommendation", RUDRA_IMAGES["21"], "The top rare collection listing for private enquiry and curated recommendation.", "The 29 Mukhi Rudraksha is presented as the pinnacle of this rare collection page. It should feel bespoke, discreet and extraordinary. The page gives enough information to inspire enquiry while leaving final selection, authenticity, price and recommendation for a personal conversation with Rudralife’s team.", "Supreme Rare Energy — Bespoke Guidance", "As the final product in this sequence, the 29 Mukhi is best framed as a supreme rare-energy bead requiring respectful handling and expert-led recommendation. Its divine association can be finalised by Rudralife based on the lineage and product documentation used for the actual bead.", ["Top-tier rare collection product for serious buyers", "Best suited for private, expert-led consultation", "Allows bespoke details like diamonds, gold and certification", "Creates a premium endpoint for the landing page journey"]),
     ]
     products = []
     option_counts = {
@@ -167,23 +169,37 @@ def create_products() -> List[Product]:
         "29-mukhi": 1,
     }
     option_images = [RUDRA_IMAGES["21"], RUDRA_IMAGES["variant_a"], RUDRA_IMAGES["variant_b"], RUDRA_IMAGES["mala"]]
+    mala_slugs = {"indramala", "nakshatra-mala"}
+    carousel_images = [RUDRA_IMAGES["indra"], RUDRA_IMAGES["variant_a"], RUDRA_IMAGES["variant_b"], RUDRA_IMAGES["mala"], RUDRA_IMAGES["21"], RUDRA_IMAGES["variant_a"], RUDRA_IMAGES["variant_b"]]
     for slug, order, title, subtitle, image_url, summary, full_content, deity_title, deity_content, benefits in base:
-        alignment = "image-left" if order % 2 == 1 else "image-right"
-        show_variants = slug != "indramala"
-        if slug == "indramala":
+        if slug == "29-mukhi":
+            alignment = "image-left"
+        elif slug == "nakshatra-mala":
+            alignment = "image-right"
+        else:
+            alignment = "image-left" if order % 2 == 1 else "image-right"
+        show_variants = slug not in mala_slugs
+        if slug in mala_slugs:
+            carousel_count = 7 if slug == "indramala" else 5
+            label = "Indra Mala" if slug == "indramala" else "Nakshatra Mala"
             variants = [
-                Variant(title="Indra Mala — Royal Full View", image_url=RUDRA_IMAGES["indra"], short_content="Full mala presentation for a premium sacred collection experience."),
-                Variant(title="Indra Mala — Gold Collection View", image_url=RUDRA_IMAGES["variant_a"], short_content="Alternate gallery image for gold-bordered visual display."),
-                Variant(title="Indra Mala — Collector Detail", image_url=RUDRA_IMAGES["variant_b"], short_content="Detail view for private enquiry and recommendation."),
-                Variant(title="Indra Mala — Sacred Arrangement", image_url=RUDRA_IMAGES["mala"], short_content="Additional carousel image for the Indra Mala detail page."),
+                Variant(
+                    title=f"{label} — Carousel View {i + 1}",
+                    image_url=carousel_images[i % len(carousel_images)],
+                    image_urls=[carousel_images[i % len(carousel_images)]],
+                    short_content=f"{label} carousel image {i + 1} for premium detail page presentation.",
+                )
+                for i in range(carousel_count)
             ]
         else:
             count = option_counts.get(slug, 1)
+            mukhi_number = title.split(" ")[0]
             variants = [
                 Variant(
-                    title=f"{option_label(i)} — {title}",
+                    title=f"{mukhi_number} #{i + 1}",
                     image_url=option_images[i % len(option_images)],
-                    short_content=f"{option_label(i)} for {title}: a distinct rare-collection presentation with its own photograph, content note, setting details and enquiry-ready description. This can be fully edited from the admin panel.",
+                    image_urls=[option_images[i % len(option_images)], option_images[(i + 1) % len(option_images)]],
+                    short_content=f"{mukhi_number} #{i + 1} for {title}: a distinct rare-collection presentation with bead and hand-held photo support. This can be fully edited from the admin panel.",
                 )
                 for i in range(count)
             ]
