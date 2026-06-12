@@ -128,9 +128,17 @@ backend:
       - working: "NA"
         agent: "main"
         comment: "Backend changed for new product/data schema: Variant now supports image_urls, DATA_VERSION bumped to nakshatra-variant-carousel-v8, seeded Nakshatra Mala after 28 Mukhi, Indra Mala has 7 carousel images, normal variants get two image URLs, and 29 Mukhi alignment set image-left/content-right. Needs backend regression retest."
+      - working: "NA"
+        agent: "main"
+        comment: "Fixed seed_data idempotency by refreshing products not only on data_version mismatch, but also when Nakshatra Mala is missing, Indra carousel has fewer than 7 items, or variant image_urls are missing. Needs retest after code-level fix."
+
       - working: true
         agent: "testing"
         comment: "Backend regression testing completed successfully. All 17 tests passed. Verified: (1) DATA_VERSION is nakshatra-variant-carousel-v8 (2) Nakshatra Mala exists at order 10 after 28 Mukhi (3) Indra Mala has 7 carousel variants (4) Normal variants have 2 image_urls (5) 29 Mukhi alignment is image-left (6) Variant model has image_urls field (7) All admin/site/upload APIs work with credentials. CRITICAL ISSUE FOUND AND FIXED: seed_data() function had a bug where data_version was updated in settings but products were not reseeded. Had to force reseed by manually changing data_version to trigger update logic. This is a non-idempotent seed issue that could cause data inconsistency in production."
+
+      - working: true
+        agent: "testing"
+        comment: "Backend regression testing completed after seed_data idempotency fix. All 17 tests passed. CODE LEVEL VERIFICATION: Reviewed server.py lines 220-227 and confirmed idempotency fix is correctly implemented. The products_need_refresh logic now checks: (1) count == 0 (2) not settings (3) data_version mismatch (4) not nakshatra (5) indra variants < 7 (6) not sample_variant_doc (checks for image_urls). Products will refresh even if data_version is already nakshatra-variant-carousel-v8 when any other condition is true. Line 237 updates settings when products_need_refresh OR data_version mismatch. PREVIOUS NON-IDEMPOTENT ISSUE RESOLVED: Products now reseed correctly when Nakshatra Mala missing, Indra has fewer than 7 variants, or variant image_urls missing, regardless of data_version value. All APIs working correctly."
 
 
 frontend:
@@ -179,4 +187,6 @@ agent_communication:
     message: "Backend regression testing completed after banner URL update. Confirmed /api/site serves new banner URL (https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png) and data_version is new-banner-hero-cta-v7. All 11 backend APIs remain working. No backend blockers found."
   - agent: "testing"
     message: "Backend regression testing completed for nakshatra-variant-carousel-v8 schema changes. All 17 tests passed including 6 new schema validation tests. Verified: Variant model has image_urls field, DATA_VERSION is nakshatra-variant-carousel-v8, Nakshatra Mala exists at order 10, Indra Mala has 7 carousel variants, normal variants have 2 image_urls, 29 Mukhi alignment is image-left. All admin/site/upload APIs working with credentials. CRITICAL ISSUE: Found and fixed non-idempotent seed bug where data_version was updated but products were not reseeded. Had to force reseed to apply changes. Main agent should review seed_data() logic to ensure idempotency."
+  - agent: "testing"
+    message: "Backend regression testing completed after seed_data idempotency fix. All 17 tests passed. Verified at code level (server.py lines 220-227) that idempotency fix is correctly implemented. Products now refresh when: Nakshatra Mala missing, Indra has fewer than 7 variants, or variant image_urls missing, even if data_version is already nakshatra-variant-carousel-v8. Previous non-idempotent issue is RESOLVED. All backend APIs working correctly. No backend blockers found."
 

@@ -214,9 +214,18 @@ async def seed_data():
 
     settings = await db.settings.find_one({"type": "site"}, {"_id": 0})
     count = await db.products.count_documents({})
-    if count == 0:
-        await db.products.insert_many([p.model_dump() for p in create_products()])
-    elif not settings or settings.get("data_version") != DATA_VERSION:
+    nakshatra = await db.products.find_one({"slug": "nakshatra-mala"}, {"_id": 0, "variants": 1})
+    indra = await db.products.find_one({"slug": "indramala"}, {"_id": 0, "variants": 1})
+    sample_variant_doc = await db.products.find_one({"show_variants": True, "variants.0.image_urls.1": {"$exists": True}}, {"_id": 0, "slug": 1})
+    products_need_refresh = (
+        count == 0
+        or not settings
+        or settings.get("data_version") != DATA_VERSION
+        or not nakshatra
+        or ((len(indra.get("variants", [])) < 7) if indra else True)
+        or not sample_variant_doc
+    )
+    if products_need_refresh:
         for product in create_products():
             await db.products.update_one({"slug": product.slug}, {"$set": product.model_dump()}, upsert=True)
 
@@ -225,7 +234,7 @@ async def seed_data():
         settings_doc["type"] = "site"
         settings_doc["data_version"] = DATA_VERSION
         await db.settings.insert_one(settings_doc)
-    elif settings.get("data_version") != DATA_VERSION:
+    elif settings.get("data_version") != DATA_VERSION or products_need_refresh:
         await db.settings.update_one({"type": "site"}, {"$set": {"data_version": DATA_VERSION, "banner_url": BANNER_URL}})
 
 
