@@ -327,6 +327,116 @@ def test_get_uploaded_image(filename):
         log_test(f"GET /api/uploads/{filename} - Get uploaded image", False, f"Exception: {str(e)}")
         return False
 
+def test_upload_with_missing_content_type(token):
+    """Test POST /api/admin/upload with valid image extension but missing content_type"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        # Create a minimal test image (1x1 pixel PNG)
+        test_image = BytesIO(
+            b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+            b'\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\x00\x01'
+            b'\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82'
+        )
+        # Don't specify content_type to simulate missing content_type
+        files = {"file": ("test_rudraksha.jpg", test_image, None)}
+        response = requests.post(f"{BASE_URL}/admin/upload", 
+                                files=files, headers=headers, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if "url" in data and "filename" in data:
+                log_test("POST /api/admin/upload - Upload with missing content_type (.jpg)", True, 
+                        f"Image uploaded: {data['filename']}")
+                return data
+            else:
+                log_test("POST /api/admin/upload - Upload with missing content_type (.jpg)", False, 
+                        "Response missing 'url' or 'filename'")
+                return None
+        else:
+            log_test("POST /api/admin/upload - Upload with missing content_type (.jpg)", False, 
+                    f"Status code: {response.status_code}, Response: {response.text}")
+            return None
+    except Exception as e:
+        log_test("POST /api/admin/upload - Upload with missing content_type (.jpg)", False, f"Exception: {str(e)}")
+        return None
+
+def test_upload_various_image_extensions(token):
+    """Test POST /api/admin/upload with various image extensions"""
+    extensions = [".png", ".webp", ".gif", ".heic", ".avif"]
+    all_passed = True
+    
+    for ext in extensions:
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            # Create a minimal test image
+            test_image = BytesIO(
+                b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+                b'\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\x00\x01'
+                b'\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82'
+            )
+            files = {"file": (f"test_rudraksha{ext}", test_image, None)}
+            response = requests.post(f"{BASE_URL}/admin/upload", 
+                                    files=files, headers=headers, timeout=10)
+            if response.status_code == 200:
+                data = response.json()
+                if "url" in data and "filename" in data:
+                    log_test(f"POST /api/admin/upload - Upload with {ext} extension", True, 
+                            f"Image uploaded: {data['filename']}")
+                else:
+                    log_test(f"POST /api/admin/upload - Upload with {ext} extension", False, 
+                            "Response missing 'url' or 'filename'")
+                    all_passed = False
+            else:
+                log_test(f"POST /api/admin/upload - Upload with {ext} extension", False, 
+                        f"Status code: {response.status_code}, Response: {response.text}")
+                all_passed = False
+        except Exception as e:
+            log_test(f"POST /api/admin/upload - Upload with {ext} extension", False, f"Exception: {str(e)}")
+            all_passed = False
+    
+    return all_passed
+
+def test_upload_non_image_extension(token):
+    """Test POST /api/admin/upload with non-image extension (should reject)"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        # Create a test file with .txt extension
+        test_file = BytesIO(b"This is a text file, not an image")
+        files = {"file": ("test_document.txt", test_file, None)}
+        response = requests.post(f"{BASE_URL}/admin/upload", 
+                                files=files, headers=headers, timeout=10)
+        if response.status_code == 400:
+            log_test("POST /api/admin/upload - Reject non-image extension (.txt)", True, 
+                    "Correctly rejected non-image file")
+            return True
+        else:
+            log_test("POST /api/admin/upload - Reject non-image extension (.txt)", False, 
+                    f"Expected 400, got {response.status_code}. Should reject non-image files")
+            return False
+    except Exception as e:
+        log_test("POST /api/admin/upload - Reject non-image extension (.txt)", False, f"Exception: {str(e)}")
+        return False
+
+def test_upload_pdf_extension(token):
+    """Test POST /api/admin/upload with .pdf extension (should reject)"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        # Create a test file with .pdf extension
+        test_file = BytesIO(b"%PDF-1.4 fake pdf content")
+        files = {"file": ("test_document.pdf", test_file, None)}
+        response = requests.post(f"{BASE_URL}/admin/upload", 
+                                files=files, headers=headers, timeout=10)
+        if response.status_code == 400:
+            log_test("POST /api/admin/upload - Reject non-image extension (.pdf)", True, 
+                    "Correctly rejected PDF file")
+            return True
+        else:
+            log_test("POST /api/admin/upload - Reject non-image extension (.pdf)", False, 
+                    f"Expected 400, got {response.status_code}. Should reject PDF files")
+            return False
+    except Exception as e:
+        log_test("POST /api/admin/upload - Reject non-image extension (.pdf)", False, f"Exception: {str(e)}")
+        return False
+
 def test_schema_changes(site_data):
     """Test new schema changes for nakshatra-variant-carousel-v8"""
     if not site_data:
@@ -518,6 +628,19 @@ def main():
             test_get_uploaded_image(upload_result["filename"])
     else:
         print("⚠️  Skipping remaining admin tests due to login failure")
+    
+    print()
+    
+    # Test upload handling refinements
+    if token:
+        print("Testing Upload Handling Refinements...")
+        print("-" * 80)
+        test_upload_with_missing_content_type(token)
+        test_upload_various_image_extensions(token)
+        test_upload_non_image_extension(token)
+        test_upload_pdf_extension(token)
+    else:
+        print("⚠️  Skipping upload handling tests due to login failure")
     
     print()
     

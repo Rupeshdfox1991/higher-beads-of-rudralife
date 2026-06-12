@@ -118,7 +118,8 @@ const ProductSection = ({ product, index, settings }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const isMala = isMalaProduct(product);
   const activeOption = !isMala && product.variants?.length ? product.variants[activeIndex] : null;
-  const displayImages = getVariantImages(activeOption);
+  const variantImages = getVariantImages(activeOption);
+  const displayImages = variantImages.length > 1 ? variantImages : [...variantImages, product.image_url].filter(Boolean);
   const displayImage = displayImages[0] || activeOption?.image_url || product.image_url;
   const displayTitle = activeOption && product.variants.length > 1 ? activeOption.title : product.subtitle;
   const displaySummary = activeOption?.short_content || product.summary;
@@ -497,9 +498,9 @@ const AdminPage = () => {
               </select>
             </label>
             <label className="check-line" data-testid="product-show-variants-label">
-              <input data-testid="product-show-variants-checkbox" type="checkbox" checked={selectedProduct.show_variants} onChange={(e) => updateSelected("show_variants", e.target.checked)} /> Show inner two photos
+              <input data-testid="product-show-variants-checkbox" type="checkbox" checked={selectedProduct.show_variants} onChange={(e) => updateSelected("show_variants", e.target.checked)} /> Show inner two photos / option carousel
             </label>
-            {(selectedProduct.show_variants || selectedProduct.slug === "indramala") && (
+            {(selectedProduct.show_variants || isMalaProduct(selectedProduct)) && (
               <div className="variant-editor" data-testid="variant-editor">
                 <div className="variant-editor-head" data-testid="variant-editor-head">
                   <h3 data-testid="variant-editor-title">Options / Carousel Images</h3>

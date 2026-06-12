@@ -60,4 +60,7 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 
 - Added Nakshatra Mala after 28 Mukhi with Indra-style See More/detail carousel; Indra Mala now seeds 7 carousel images. Normal product variants now support two images per option and auto-scroll on public cards/detail variant cards. Variant labels changed from Option A/B/C to mukhi-based labels like 21 #1.
 
+- Latest upload/readability refinement: admin variant editor now opens for Nakshatra Mala, image upload accepts common image formats, single-variant products still auto-scroll with two-image fallback, and product copy is tighter/smaller for better readability beside product photos.
+
+
 

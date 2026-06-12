@@ -316,9 +316,13 @@ async def update_settings(payload: SiteSettings, admin=Depends(require_admin)):
 
 @api_router.post("/admin/upload")
 async def upload_image(file: UploadFile = File(...), admin=Depends(require_admin)):
-    if not file.content_type or not file.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="Only image uploads are allowed")
     suffix = Path(file.filename or "image").suffix.lower() or ".jpg"
+    common_image_suffixes = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".svg", ".heic", ".heif", ".avif", ".tif", ".tiff"}
+    is_image_content = bool(file.content_type and file.content_type.startswith("image/"))
+    if not is_image_content and suffix not in common_image_suffixes:
+        raise HTTPException(status_code=400, detail="Only image uploads are allowed")
+    if suffix not in common_image_suffixes:
+        suffix = ".jpg"
     safe_name = f"{uuid.uuid4()}{suffix}"
     destination = UPLOAD_DIR / safe_name
     with destination.open("wb") as buffer:

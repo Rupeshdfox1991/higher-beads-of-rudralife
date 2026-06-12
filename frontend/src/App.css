@@ -204,8 +204,8 @@ html { scroll-behavior: smooth; }
 
 .intro p, .product-copy p, .detail-copy p, .thank-card p {
     color: #111;
-    line-height: 1.85;
-    font-size: 1.02rem;
+    line-height: 1.64;
+    font-size: .96rem;
 }
 
 .product-section {
@@ -280,9 +280,9 @@ html { scroll-behavior: smooth; }
 
 .product-copy h3 {
     color: var(--rudra-red);
-    font-size: clamp(1.65rem, 3vw, 2.55rem);
-    line-height: 1.08;
-    margin: 12px 0 16px;
+    font-size: clamp(1.42rem, 2.45vw, 2.18rem);
+    line-height: 1.12;
+    margin: 10px 0 12px;
     font-family: 'Cormorant Garamond', serif;
 }
 
