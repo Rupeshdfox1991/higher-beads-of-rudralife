@@ -162,6 +162,10 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Frontend updated for requested UI behavior: hero text spacing only, collection title two-line split, product title numbers styled larger, variant buttons now use mukhi # labels, normal variant images auto-scroll between two image slots, Nakshatra Mala uses See More/detail carousel, and admin editor exposes two upload/URL slots per variant. Needs validation."
+      - working: "NA"
+        agent: "main"
+        comment: "Frontend smoke check passed: page loads, hero title now has spaced/stylish lines, collection title is two lines, first 21 Mukhi variant button reads 21 #1, and Nakshatra Mala section exists. Screenshot saved at /app/test_reports/latest_product_updates_smoke.jpeg. Full UI testing still requires user permission."
+
 
 
 metadata:

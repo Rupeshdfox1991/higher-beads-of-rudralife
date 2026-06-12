@@ -220,9 +220,9 @@ html { scroll-behavior: smooth; }
     text-shadow: 0 0 18px rgba(212,175,55,.32);
 
 .section-title .title-number {
-    font-size: 1.18em;
-    line-height: .8;
-    letter-spacing: -.03em;
+    font-size: 1.45em;
+    line-height: .7;
+    letter-spacing: -.035em;
     color: #f0c94d;
     text-shadow: 0 0 22px rgba(212,175,55,.42);
 }
