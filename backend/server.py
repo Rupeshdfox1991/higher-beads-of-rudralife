@@ -38,7 +38,7 @@ DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 BANNER_URL = "https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "full-editable-variant-copy-v9"
+DATA_VERSION = "variant-label-sync-v10"
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
@@ -221,6 +221,7 @@ async def seed_data():
     indra = await db.products.find_one({"slug": "indramala"}, {"_id": 0, "variants": 1})
     sample_variant_doc = await db.products.find_one({"show_variants": True, "variants.0.image_urls.1": {"$exists": True}}, {"_id": 0, "slug": 1})
     sample_eyebrow_doc = await db.products.find_one({"variants.0.eyebrow": {"$exists": True, "$ne": ""}}, {"_id": 0, "slug": 1})
+    sample_label_doc = await db.products.find_one({"slug": "21-mukhi", "variants.0.title": "21 #1", "variants.0.short_content": {"$regex": "^21 #1"}}, {"_id": 0, "slug": 1})
     products_need_refresh = (
         count == 0
         or not settings
@@ -229,6 +230,7 @@ async def seed_data():
         or ((len(indra.get("variants", [])) < 7) if indra else True)
         or not sample_variant_doc
         or not sample_eyebrow_doc
+        or not sample_label_doc
     )
     if products_need_refresh:
         for product in create_products():

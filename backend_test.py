@@ -527,20 +527,20 @@ def test_variant_eyebrow_update(token, slug, original_product):
 
 
 def test_schema_changes(site_data):
-    """Test new schema changes for full-editable-variant-copy-v9"""
+    """Test new schema changes for variant-label-sync-v10"""
     if not site_data:
         log_test("Schema validation", False, "No site data available")
         return False
     
     all_passed = True
     
-    # Test 1: Verify DATA_VERSION is full-editable-variant-copy-v9
+    # Test 1: Verify DATA_VERSION is variant-label-sync-v10
     settings = site_data.get("settings", {})
     data_version = settings.get("data_version")
-    if data_version == "full-editable-variant-copy-v9":
+    if data_version == "variant-label-sync-v10":
         log_test("DATA_VERSION check", True, f"DATA_VERSION is {data_version}")
     else:
-        log_test("DATA_VERSION check", False, f"Expected full-editable-variant-copy-v9, got {data_version}")
+        log_test("DATA_VERSION check", False, f"Expected variant-label-sync-v10, got {data_version}")
         all_passed = False
     
     products = site_data.get("products", [])
@@ -666,6 +666,83 @@ def test_schema_changes(site_data):
             log_test("Variant eyebrow format check", False, f"Expected 'Rare Collection XX', got '{eyebrow_value}'")
             all_passed = False
     
+    # Test 9: Verify 21-mukhi variant label sync (NEW for variant-label-sync-v10)
+    mukhi_21 = None
+    for product in products:
+        if product.get("slug") == "21-mukhi":
+            mukhi_21 = product
+            break
+    
+    if mukhi_21:
+        variants = mukhi_21.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            title = first_variant.get("title", "")
+            short_content = first_variant.get("short_content", "")
+            
+            # Check if title is "21 #1" and short_content starts with "21 #1"
+            if title == "21 #1":
+                log_test("21-mukhi variant title check", True, f"First variant title is '{title}'")
+            else:
+                log_test("21-mukhi variant title check", False, f"Expected '21 #1', got '{title}'")
+                all_passed = False
+            
+            if short_content.startswith("21 #1"):
+                log_test("21-mukhi variant short_content prefix check", True, f"Short content starts with '21 #1'")
+            else:
+                log_test("21-mukhi variant short_content prefix check", False, f"Expected short_content to start with '21 #1', got '{short_content[:20]}...'")
+                all_passed = False
+        else:
+            log_test("21-mukhi variant label sync", False, "No variants found in 21-mukhi")
+            all_passed = False
+    else:
+        log_test("21-mukhi variant label sync", False, "21-mukhi product not found")
+        all_passed = False
+    
+    # Test 10: Verify all normal variants have matching button/title labels and short_content prefix
+    normal_products = []
+    mala_slugs = {"indramala", "nakshatra-mala"}
+    for product in products:
+        if product.get("show_variants") and product.get("slug") not in mala_slugs:
+            normal_products.append(product)
+    
+    label_sync_passed = True
+    checked_count = 0
+    for product in normal_products:
+        slug = product.get("slug")
+        variants = product.get("variants", [])
+        
+        for i, variant in enumerate(variants):
+            title = variant.get("title", "")
+            short_content = variant.get("short_content", "")
+            
+            # Extract mukhi number from product title (e.g., "21 Mukhi" -> "21")
+            product_title = product.get("title", "")
+            mukhi_number = product_title.split(" ")[0] if product_title else ""
+            
+            # Expected pattern: "{mukhi_number} #{i+1}"
+            expected_label = f"{mukhi_number} #{i + 1}"
+            
+            # Check if title matches expected pattern
+            if title == expected_label:
+                checked_count += 1
+            else:
+                log_test(f"Variant label sync - {slug} variant {i+1}", False, 
+                        f"Expected title '{expected_label}', got '{title}'")
+                label_sync_passed = False
+                all_passed = False
+            
+            # Check if short_content starts with the same label
+            if not short_content.startswith(expected_label):
+                log_test(f"Variant content prefix - {slug} variant {i+1}", False, 
+                        f"Expected short_content to start with '{expected_label}', got '{short_content[:30]}...'")
+                label_sync_passed = False
+                all_passed = False
+    
+    if label_sync_passed:
+        log_test("All normal variants label sync check", True, 
+                f"All {checked_count} variant labels and content prefixes match correctly")
+    
     return all_passed
 
 def print_summary():
@@ -714,7 +791,7 @@ def main():
     print()
     
     # Test schema changes
-    print("Testing Schema Changes (full-editable-variant-copy-v9)...")
+    print("Testing Schema Changes (variant-label-sync-v10)...")
     print("-" * 80)
     test_schema_changes(site_data)
     
@@ -733,7 +810,7 @@ def main():
             first_product = site_data["products"][0]
             test_update_product(token, first_product["slug"], first_product)
             
-            # Test variant eyebrow update (NEW for full-editable-variant-copy-v9)
+            # Test variant eyebrow update
             test_variant_eyebrow_update(token, first_product["slug"], first_product)
         
         # Test update settings
