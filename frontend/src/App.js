@@ -41,6 +41,11 @@ const getProductNumber = (product) => product?.title?.match(/^\d+/)?.[0] || prod
 const isMalaProduct = (product) => ["indramala", "nakshatra-mala"].includes(product?.slug);
 
 const ProductTitle = ({ product }) => {
+  const slugNumber = product.slug?.match(/^(\d+)-mukhi$/)?.[1];
+  if (slugNumber) {
+    const rest = product.title.replace(/^\S+\s+/, "");
+    return <><span className="title-number">{slugNumber}</span> {rest}</>;
+  }
   const match = product.title.match(/^(\d+)(.*)$/);
   if (!match) return product.title;
   return <><span className="title-number">{match[1]}</span>{match[2]}</>;
