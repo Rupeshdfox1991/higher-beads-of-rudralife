@@ -473,7 +473,7 @@ const AdminPage = () => {
           ].map(([field, label]) => (
             <label key={field} data-testid={`settings-label-${field}`}>{label}
               <input data-testid={`settings-input-${field}`} value={site.settings?.[field] || ""} onChange={(e) => mutate((current) => ({ ...current, settings: { ...current.settings, [field]: e.target.value } }), false)} />
-              {(field === "banner_url" || field === "logo_url") && <span className="upload-inline" data-testid={`settings-upload-wrapper-${field}`}><Upload size={15} /> Upload from folder<input data-testid={`settings-upload-input-${field}`} type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => mutate((current) => ({ ...current, settings: { ...current.settings, [field]: url } }), false))} /></span>}
+              {(field === "banner_url" || field === "logo_url") && <span className="upload-inline" data-testid={`settings-upload-wrapper-${field}`}><Upload size={15} /> Upload from folder<input data-testid={`settings-upload-input-${field}`} type="file" accept="image/*,.heic,.heif,.avif,.webp,.tif,.tiff,.svg" onChange={(e) => uploadImage(e.target.files?.[0], (url) => mutate((current) => ({ ...current, settings: { ...current.settings, [field]: url } }), false))} /></span>}
             </label>
           ))}
           <button className="save-button" data-testid="settings-save-button" onClick={saveSettings}><Save size={17} /> Save Settings</button>
@@ -485,7 +485,7 @@ const AdminPage = () => {
             <label data-testid="product-title-label">Title<input data-testid="product-title-input" value={selectedProduct.title} onChange={(e) => updateSelected("title", e.target.value)} /></label>
             <label data-testid="product-subtitle-label">Subtitle<input data-testid="product-subtitle-input" value={selectedProduct.subtitle} onChange={(e) => updateSelected("subtitle", e.target.value)} /></label>
             <label data-testid="product-image-label">Image URL<input data-testid="product-image-input" value={selectedProduct.image_url} onChange={(e) => updateSelected("image_url", e.target.value)} /></label>
-            <label data-testid="product-image-upload-label">Upload Main Image<input data-testid="product-image-upload-input" type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateSelected("image_url", url))} /></label>
+            <label data-testid="product-image-upload-label">Upload Main Image<input data-testid="product-image-upload-input" type="file" accept="image/*,.heic,.heif,.avif,.webp,.tif,.tiff,.svg" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateSelected("image_url", url))} /></label>
             <label data-testid="product-summary-label">Short Content<textarea data-testid="product-summary-input" value={selectedProduct.summary} onChange={(e) => updateSelected("summary", e.target.value)} /></label>
             <label data-testid="product-full-content-label">Full Content<textarea data-testid="product-full-content-input" value={selectedProduct.full_content} onChange={(e) => updateSelected("full_content", e.target.value)} /></label>
             <label data-testid="product-deity-title-label">Sacred Association Title<input data-testid="product-deity-title-input" value={selectedProduct.deity_title || ""} onChange={(e) => updateSelected("deity_title", e.target.value)} /></label>
@@ -508,15 +508,19 @@ const AdminPage = () => {
                 </div>
                 {(selectedProduct.variants || []).map((variant, index) => (
                   <div className="variant-edit-row" key={variant.id || index} data-testid={`variant-edit-row-${index}`}>
-                    <img className="variant-preview" src={getVariantImages(variant)[0] || variant.image_url} alt={variant.title} data-testid={`variant-preview-${index}`} />
                     <input data-testid={`variant-title-input-${index}`} placeholder="Option title" value={variant.title} onChange={(e) => updateVariant(index, "title", e.target.value)} />
                     <div className="variant-image-pair" data-testid={`variant-image-pair-${index}`}>
-                      {[0, 1].map((imageIndex) => (
-                        <div className="variant-image-slot" key={imageIndex} data-testid={`variant-image-slot-${index}-${imageIndex}`}>
-                          <input data-testid={`variant-image-input-${index}-${imageIndex}`} placeholder={`Image ${imageIndex + 1} URL`} value={(variant.image_urls?.length ? variant.image_urls : [variant.image_url || "", ""])[imageIndex] || ""} onChange={(e) => updateVariantImageUrl(index, imageIndex, e.target.value)} />
-                          <label className="mini-upload" data-testid={`variant-upload-label-${index}-${imageIndex}`}><Upload size={15} /> Upload Image {imageIndex + 1}<input data-testid={`variant-upload-input-${index}-${imageIndex}`} type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateVariantImageUrl(index, imageIndex, url))} /></label>
-                        </div>
-                      ))}
+                      {[0, 1].map((imageIndex) => {
+                        const slotUrl = (variant.image_urls?.length ? variant.image_urls : [variant.image_url || "", ""])[imageIndex] || "";
+                        return (
+                          <div className="variant-image-slot" key={imageIndex} data-testid={`variant-image-slot-${index}-${imageIndex}`}>
+                            <div className="variant-slot-title">Image {imageIndex + 1}</div>
+                            {slotUrl ? <img className="variant-slot-preview" src={slotUrl} alt={`${variant.title || "Variant"} image ${imageIndex + 1}`} data-testid={`variant-preview-${index}-${imageIndex}`} /> : <div className="variant-slot-empty" data-testid={`variant-empty-${index}-${imageIndex}`}>Image {imageIndex + 1} Preview</div>}
+                            <input data-testid={`variant-image-input-${index}-${imageIndex}`} placeholder={`Image ${imageIndex + 1} URL`} value={slotUrl} onChange={(e) => updateVariantImageUrl(index, imageIndex, e.target.value)} />
+                            <label className="mini-upload" data-testid={`variant-upload-label-${index}-${imageIndex}`}><Upload size={15} /> Upload Image {imageIndex + 1}<input data-testid={`variant-upload-input-${index}-${imageIndex}`} type="file" accept="image/*,.heic,.heif,.avif,.webp,.tif,.tiff,.svg" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateVariantImageUrl(index, imageIndex, url))} /></label>
+                          </div>
+                        );
+                      })}
                     </div>
                     <button className="remove-option" data-testid={`variant-remove-button-${index}`} onClick={() => removeVariant(index)}>Remove Option</button>
                     <textarea data-testid={`variant-content-input-${index}`} placeholder="Short content" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
