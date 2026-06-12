@@ -121,8 +121,9 @@ const ProductSection = ({ product, index, settings }) => {
   const variantImages = getVariantImages(activeOption);
   const displayImages = variantImages.length > 1 ? variantImages : [...variantImages, product.image_url].filter(Boolean);
   const displayImage = displayImages[0] || activeOption?.image_url || product.image_url;
-  const displayTitle = activeOption && product.variants.length > 1 ? activeOption.title : product.subtitle;
+  const displayTitle = activeOption ? activeOption.title : product.subtitle;
   const displaySummary = activeOption?.short_content || product.summary;
+  const displayEyebrow = activeOption?.eyebrow || `Rare Collection ${String(isMala ? index + 1 : activeIndex + 1).padStart(2, "0")}`;
   const productNumber = getProductNumber(product);
   const switchOption = (optionIndex) => {
     setActiveIndex(optionIndex);
@@ -135,7 +136,7 @@ const ProductSection = ({ product, index, settings }) => {
           {isMala ? <IndraCarousel product={product} compact /> : <ProductImage src={displayImage} images={displayImages} alt={displayTitle} testId={`product-image-${product.slug}`} />}
         </div>
         <div className="product-copy option-copy-shell" key={`${product.slug}-${activeIndex}-copy`} data-testid={`product-content-${product.slug}`}>
-          <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>Rare Collection {String(isMala ? index + 1 : activeIndex + 1).padStart(2, "0")}</p>
+          <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>{displayEyebrow}</p>
           <h3 data-testid={`product-subtitle-${product.slug}`}>{displayTitle}</h3>
           <p data-testid={`product-summary-${product.slug}`}>{displaySummary}</p>
           {isMala ? (
@@ -147,7 +148,7 @@ const ProductSection = ({ product, index, settings }) => {
               <div className="option-buttons" data-testid={`option-buttons-${product.slug}`}>
                 {product.variants.map((variant, optionIndex) => (
                   <button key={variant.id || variant.title} className={activeIndex === optionIndex ? "active" : ""} data-testid={`option-button-${product.slug}-${optionIndex}`} onClick={() => switchOption(optionIndex)}>
-                    {productNumber} #{optionIndex + 1}
+                    {variant.title || `${productNumber} #${optionIndex + 1}`}
                   </button>
                 ))}
               </div>
@@ -314,7 +315,7 @@ const Home = () => {
   );
 };
 
-const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", image_url: "", image_urls: ["", ""], short_content: "" });
+const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", image_url: "", image_urls: ["", ""], short_content: "", eyebrow: "" });
 
 const toAbsoluteUrl = (url) => url?.startsWith("/api/") ? `${BACKEND_URL}${url}` : url;
 
@@ -482,8 +483,9 @@ const AdminPage = () => {
         {selectedProduct && (
           <section className="editor-card" data-testid="product-editor-card">
             <h2 data-testid="product-editor-title">Edit {selectedProduct.title}</h2>
-            <label data-testid="product-title-label">Title<input data-testid="product-title-input" value={selectedProduct.title} onChange={(e) => updateSelected("title", e.target.value)} /></label>
-            <label data-testid="product-subtitle-label">Subtitle<input data-testid="product-subtitle-input" value={selectedProduct.subtitle} onChange={(e) => updateSelected("subtitle", e.target.value)} /></label>
+            <div className="edit-help" data-testid="product-edit-help">A to Z editable: product name, subtitle/red line, content, rare collection labels, variant names, images, detail content, benefits and layout.</div>
+            <label data-testid="product-title-label">Product / Mukhi Name<input data-testid="product-title-input" value={selectedProduct.title} onChange={(e) => updateSelected("title", e.target.value)} /></label>
+            <label data-testid="product-subtitle-label">Subtitle / Red Line<input data-testid="product-subtitle-input" value={selectedProduct.subtitle} onChange={(e) => updateSelected("subtitle", e.target.value)} /></label>
             <label data-testid="product-image-label">Image URL<input data-testid="product-image-input" value={selectedProduct.image_url} onChange={(e) => updateSelected("image_url", e.target.value)} /></label>
             <label data-testid="product-image-upload-label">Upload Main Image<input data-testid="product-image-upload-input" type="file" accept="image/*,.heic,.heif,.avif,.webp,.tif,.tiff,.svg" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateSelected("image_url", url))} /></label>
             <label data-testid="product-summary-label">Short Content<textarea data-testid="product-summary-input" value={selectedProduct.summary} onChange={(e) => updateSelected("summary", e.target.value)} /></label>
@@ -508,7 +510,8 @@ const AdminPage = () => {
                 </div>
                 {(selectedProduct.variants || []).map((variant, index) => (
                   <div className="variant-edit-row" key={variant.id || index} data-testid={`variant-edit-row-${index}`}>
-                    <input data-testid={`variant-title-input-${index}`} placeholder="Option title" value={variant.title} onChange={(e) => updateVariant(index, "title", e.target.value)} />
+                    <input data-testid={`variant-eyebrow-input-${index}`} placeholder={`Rare Collection ${String(index + 1).padStart(2, "0")}`} value={variant.eyebrow || ""} onChange={(e) => updateVariant(index, "eyebrow", e.target.value)} />
+                    <input data-testid={`variant-title-input-${index}`} placeholder="Variant title / button text (e.g. 21 #1)" value={variant.title} onChange={(e) => updateVariant(index, "title", e.target.value)} />
                     <div className="variant-image-pair" data-testid={`variant-image-pair-${index}`}>
                       {[0, 1].map((imageIndex) => {
                         const slotUrl = (variant.image_urls?.length ? variant.image_urls : [variant.image_url || "", ""])[imageIndex] || "";
@@ -523,7 +526,7 @@ const AdminPage = () => {
                       })}
                     </div>
                     <button className="remove-option" data-testid={`variant-remove-button-${index}`} onClick={() => removeVariant(index)}>Remove Option</button>
-                    <textarea data-testid={`variant-content-input-${index}`} placeholder="Short content" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
+                    <textarea data-testid={`variant-content-input-${index}`} placeholder="Variant paragraph/content shown under this title" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
                   </div>
                 ))}
               </div>

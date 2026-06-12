@@ -437,21 +437,110 @@ def test_upload_pdf_extension(token):
         log_test("POST /api/admin/upload - Reject non-image extension (.pdf)", False, f"Exception: {str(e)}")
         return False
 
+def test_variant_eyebrow_update(token, slug, original_product):
+    """Test PUT /api/admin/products/{slug} - Update variant eyebrow field"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        
+        # Get original variants
+        original_variants = original_product.get("variants", [])
+        if not original_variants:
+            log_test(f"PUT /api/admin/products/{slug} - Update variant eyebrow", False, 
+                    "No variants found in product")
+            return None
+        
+        # Create updated variants with modified eyebrow
+        updated_variants = []
+        for i, variant in enumerate(original_variants):
+            updated_variant = {
+                "id": variant.get("id"),
+                "title": variant.get("title"),
+                "image_url": variant.get("image_url"),
+                "short_content": variant.get("short_content"),
+                "image_urls": variant.get("image_urls", []),
+                "eyebrow": f"Test Eyebrow {i + 1:02d}"  # Update eyebrow
+            }
+            updated_variants.append(updated_variant)
+        
+        # Update product with modified variants
+        payload = {
+            "title": original_product["title"],
+            "subtitle": original_product["subtitle"],
+            "image_url": original_product["image_url"],
+            "summary": original_product["summary"],
+            "full_content": original_product["full_content"],
+            "deity_title": original_product.get("deity_title", "Sacred Association"),
+            "deity_content": original_product.get("deity_content", ""),
+            "benefits": original_product.get("benefits", []),
+            "alignment": original_product["alignment"],
+            "show_variants": original_product["show_variants"],
+            "variants": updated_variants
+        }
+        
+        response = requests.put(f"{BASE_URL}/admin/products/{slug}", 
+                               json=payload, headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            
+            # Verify the eyebrow was updated
+            updated_product_variants = data.get("variants", [])
+            if updated_product_variants:
+                first_variant = updated_product_variants[0]
+                if first_variant.get("eyebrow") == "Test Eyebrow 01":
+                    log_test(f"PUT /api/admin/products/{slug} - Update variant eyebrow", True, 
+                            f"Variant eyebrow updated successfully to '{first_variant.get('eyebrow')}'")
+                    
+                    # Restore original eyebrow values
+                    restore_payload = {
+                        "title": original_product["title"],
+                        "subtitle": original_product["subtitle"],
+                        "image_url": original_product["image_url"],
+                        "summary": original_product["summary"],
+                        "full_content": original_product["full_content"],
+                        "deity_title": original_product.get("deity_title", "Sacred Association"),
+                        "deity_content": original_product.get("deity_content", ""),
+                        "benefits": original_product.get("benefits", []),
+                        "alignment": original_product["alignment"],
+                        "show_variants": original_product["show_variants"],
+                        "variants": original_variants
+                    }
+                    requests.put(f"{BASE_URL}/admin/products/{slug}", 
+                               json=restore_payload, headers=headers, timeout=10)
+                    
+                    return data
+                else:
+                    log_test(f"PUT /api/admin/products/{slug} - Update variant eyebrow", False, 
+                            f"Expected 'Test Eyebrow 01', got '{first_variant.get('eyebrow')}'")
+                    return None
+            else:
+                log_test(f"PUT /api/admin/products/{slug} - Update variant eyebrow", False, 
+                        "No variants in response")
+                return None
+        else:
+            log_test(f"PUT /api/admin/products/{slug} - Update variant eyebrow", False, 
+                    f"Status code: {response.status_code}, Response: {response.text}")
+            return None
+    except Exception as e:
+        log_test(f"PUT /api/admin/products/{slug} - Update variant eyebrow", False, f"Exception: {str(e)}")
+        return None
+
+
 def test_schema_changes(site_data):
-    """Test new schema changes for nakshatra-variant-carousel-v8"""
+    """Test new schema changes for full-editable-variant-copy-v9"""
     if not site_data:
         log_test("Schema validation", False, "No site data available")
         return False
     
     all_passed = True
     
-    # Test 1: Verify DATA_VERSION is nakshatra-variant-carousel-v8
+    # Test 1: Verify DATA_VERSION is full-editable-variant-copy-v9
     settings = site_data.get("settings", {})
     data_version = settings.get("data_version")
-    if data_version == "nakshatra-variant-carousel-v8":
+    if data_version == "full-editable-variant-copy-v9":
         log_test("DATA_VERSION check", True, f"DATA_VERSION is {data_version}")
     else:
-        log_test("DATA_VERSION check", False, f"Expected nakshatra-variant-carousel-v8, got {data_version}")
+        log_test("DATA_VERSION check", False, f"Expected full-editable-variant-copy-v9, got {data_version}")
         all_passed = False
     
     products = site_data.get("products", [])
@@ -551,6 +640,32 @@ def test_schema_changes(site_data):
         log_test("Variant model has image_urls field", False, "image_urls field not found in variants")
         all_passed = False
     
+    # Test 7: Verify Variant model has eyebrow field (NEW for full-editable-variant-copy-v9)
+    has_eyebrow_field = False
+    eyebrow_value = None
+    for product in products:
+        variants = product.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            if "eyebrow" in first_variant:
+                has_eyebrow_field = True
+                eyebrow_value = first_variant.get("eyebrow")
+                break
+    
+    if has_eyebrow_field:
+        log_test("Variant model has eyebrow field", True, f"Field exists with value: '{eyebrow_value}'")
+    else:
+        log_test("Variant model has eyebrow field", False, "eyebrow field not found in variants")
+        all_passed = False
+    
+    # Test 8: Verify eyebrow field has correct format (e.g., "Rare Collection 01")
+    if has_eyebrow_field and eyebrow_value:
+        if "Rare Collection" in eyebrow_value:
+            log_test("Variant eyebrow format check", True, f"Eyebrow has correct format: '{eyebrow_value}'")
+        else:
+            log_test("Variant eyebrow format check", False, f"Expected 'Rare Collection XX', got '{eyebrow_value}'")
+            all_passed = False
+    
     return all_passed
 
 def print_summary():
@@ -599,7 +714,7 @@ def main():
     print()
     
     # Test schema changes
-    print("Testing Schema Changes (nakshatra-variant-carousel-v8)...")
+    print("Testing Schema Changes (full-editable-variant-copy-v9)...")
     print("-" * 80)
     test_schema_changes(site_data)
     
@@ -617,6 +732,9 @@ def main():
         if site_data and site_data.get("products"):
             first_product = site_data["products"][0]
             test_update_product(token, first_product["slug"], first_product)
+            
+            # Test variant eyebrow update (NEW for full-editable-variant-copy-v9)
+            test_variant_eyebrow_update(token, first_product["slug"], first_product)
         
         # Test update settings
         if site_data and site_data.get("settings"):

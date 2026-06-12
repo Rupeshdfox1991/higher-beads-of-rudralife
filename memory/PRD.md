@@ -62,5 +62,8 @@ Build a premium Rudralife landing page for Higher Mukhi Rare Collection using up
 
 - Latest upload/readability refinement: admin variant editor now opens for Nakshatra Mala, image upload accepts common image formats, single-variant products still auto-scroll with two-image fallback, and product copy is tighter/smaller for better readability beside product photos.
 
+- Added full text-edit controls for variant copy: Rare Collection label/eyebrow, variant button/title (e.g. 21 #4), and variant paragraph are now editable and reflected on public cards. Product name, subtitle/red line, content, detail content, deity text, benefits and layout remain editable from admin.
+
+
 
 

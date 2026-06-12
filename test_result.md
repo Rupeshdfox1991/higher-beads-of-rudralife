@@ -141,7 +141,13 @@ backend:
         comment: "Backend regression testing completed after seed_data idempotency fix. All 17 tests passed. CODE LEVEL VERIFICATION: Reviewed server.py lines 220-227 and confirmed idempotency fix is correctly implemented. The products_need_refresh logic now checks: (1) count == 0 (2) not settings (3) data_version mismatch (4) not nakshatra (5) indra variants < 7 (6) not sample_variant_doc (checks for image_urls). Products will refresh even if data_version is already nakshatra-variant-carousel-v8 when any other condition is true. Line 237 updates settings when products_need_refresh OR data_version mismatch. PREVIOUS NON-IDEMPOTENT ISSUE RESOLVED: Products now reseed correctly when Nakshatra Mala missing, Indra has fewer than 7 variants, or variant image_urls missing, regardless of data_version value. All APIs working correctly."
       - working: "NA"
         agent: "main"
+        comment: "Added Variant.eyebrow field and DATA_VERSION full-editable-variant-copy-v9 so Rare Collection labels like Rare Collection 04 can be edited per variant and saved through admin. Needs backend retest."
+      - working: "NA"
+        agent: "main"
         comment: "Improved upload handling to accept common image extensions even when browser/proxy content-type is missing; frontend fallback now auto-scrolls single-variant products with primary product image if only one variant image is populated. Backend retest needed."
+      - working: true
+        agent: "testing"
+        comment: "Backend regression testing completed after full-editable-variant-copy-v9 schema update. All 28 tests passed. CRITICAL FIX APPLIED: Added sample_eyebrow_doc check to seed_data idempotency logic (line 223) to ensure products refresh when eyebrow field is missing or empty. Verified: (1) DATA_VERSION is full-editable-variant-copy-v9 (2) Variant model has eyebrow field with correct format 'Rare Collection 01' (3) PUT /api/admin/products/{slug} successfully updates and persists variant eyebrow/title/short_content/image_urls (4) All previous schema checks pass: Nakshatra Mala at order 10, Indra Mala 7 variants, normal variants 2 image_urls, 29 Mukhi image-left alignment (5) Upload endpoint working with all image extensions. All 17 backend APIs working correctly. No backend blockers found."
       - working: true
         agent: "testing"
         comment: "Backend regression testing completed after upload handling refinement. All 25 tests passed. Verified: (1) Upload endpoint now accepts common image extensions (.jpg .jpeg .png .webp .gif .bmp .svg .heic .heif .avif .tif .tiff) even with missing content_type (2) Upload endpoint correctly rejects non-image extensions (.txt .pdf) (3) All schema checks pass: DATA_VERSION is nakshatra-variant-carousel-v8, Nakshatra Mala exists at order 10, Indra Mala has 7 carousel variants, normal variants have 2 image_urls, 29 Mukhi alignment is image-left (4) All 17 backend APIs working: Public endpoints (root, site, products/{slug}, status CRUD) and Admin endpoints (login, me, products update, settings update, image upload/retrieval). No backend blockers found."
@@ -168,6 +174,10 @@ frontend:
         comment: "User clarified example was for typography/style, not content. Updated hero CSS to match example-like composition while keeping existing text: stronger dark overlay, large elegant serif title, Rare Collection in gold italic, gold CTA, desktop left placement, mobile centered fit. Header/nav unchanged."
       - working: "NA"
         agent: "main"
+        comment: "Made variant title/button text editable everywhere (buttons now use variant.title), added admin input for Rare Collection label per variant, clarified product editor as A-to-Z editable, and kept product/mukhi name/subtitle/content fields editable."
+
+      - working: "NA"
+        agent: "main"
         comment: "Frontend updated for requested UI behavior: hero text spacing only, collection title two-line split, product title numbers styled larger, variant buttons now use mukhi # labels, normal variant images auto-scroll between two image slots, Nakshatra Mala uses See More/detail carousel, and admin editor exposes two upload/URL slots per variant. Needs validation."
       - working: "NA"
         agent: "main"
@@ -182,7 +192,7 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 3
+  test_sequence: 4
   run_ui: true
 test_plan:
   current_focus:
@@ -206,4 +216,6 @@ agent_communication:
     message: "Backend regression testing completed after seed_data idempotency fix. All 17 tests passed. Verified at code level (server.py lines 220-227) that idempotency fix is correctly implemented. Products now refresh when: Nakshatra Mala missing, Indra has fewer than 7 variants, or variant image_urls missing, even if data_version is already nakshatra-variant-carousel-v8. Previous non-idempotent issue is RESOLVED. All backend APIs working correctly. No backend blockers found."
   - agent: "testing"
     message: "Backend regression testing completed after upload handling refinement. All 25 tests passed including 8 new upload tests. Verified: (1) Upload endpoint accepts common image extensions (.jpg .jpeg .png .webp .gif .bmp .svg .heic .heif .avif .tif .tiff) even with missing/non-image content_type (2) Upload endpoint correctly rejects non-image extensions (.txt .pdf) (3) All schema checks pass: DATA_VERSION nakshatra-variant-carousel-v8, Nakshatra Mala at order 10, Indra Mala 7 variants, normal variants 2 image_urls, 29 Mukhi image-left alignment (4) All 17 backend APIs working correctly. No backend blockers found."
+  - agent: "testing"
+    message: "Backend regression testing completed after full-editable-variant-copy-v9 schema update. All 28 tests passed. CRITICAL FIX APPLIED: Added sample_eyebrow_doc check to seed_data idempotency logic (server.py line 223) to ensure products refresh when eyebrow field is missing or empty. This fix was necessary because existing products in database had empty eyebrow values and weren't being refreshed. Verified: (1) DATA_VERSION is full-editable-variant-copy-v9 (2) Variant model has eyebrow field populated with correct format 'Rare Collection 01', 'Rare Collection 02', etc. (3) /api/site returns eyebrow field in all variants (4) PUT /api/admin/products/{slug} successfully updates and persists variant eyebrow/title/short_content/image_urls - tested with 22-mukhi product (5) All previous schema checks still pass: Nakshatra Mala at order 10, Indra Mala 7 variants, normal variants 2 image_urls, 29 Mukhi image-left alignment (6) Upload endpoint working with all image extensions. All backend APIs working correctly. No backend blockers found."
 

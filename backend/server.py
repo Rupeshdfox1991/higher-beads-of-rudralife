@@ -38,7 +38,7 @@ DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 BANNER_URL = "https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "nakshatra-variant-carousel-v8"
+DATA_VERSION = "full-editable-variant-copy-v9"
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
@@ -69,6 +69,7 @@ class Variant(BaseModel):
     image_url: str
     short_content: str
     image_urls: List[str] = Field(default_factory=list)
+    eyebrow: str = ""
 
 
 def option_label(index: int) -> str:
@@ -188,6 +189,7 @@ def create_products() -> List[Product]:
                     image_url=carousel_images[i % len(carousel_images)],
                     image_urls=[carousel_images[i % len(carousel_images)]],
                     short_content=f"{label} carousel image {i + 1} for premium detail page presentation.",
+                    eyebrow=f"Rare Collection {i + 1:02d}",
                 )
                 for i in range(carousel_count)
             ]
@@ -200,6 +202,7 @@ def create_products() -> List[Product]:
                     image_url=option_images[i % len(option_images)],
                     image_urls=[option_images[i % len(option_images)], option_images[(i + 1) % len(option_images)]],
                     short_content=f"{mukhi_number} #{i + 1} for {title}: a distinct rare-collection presentation with bead and hand-held photo support. This can be fully edited from the admin panel.",
+                    eyebrow=f"Rare Collection {i + 1:02d}",
                 )
                 for i in range(count)
             ]
@@ -217,6 +220,7 @@ async def seed_data():
     nakshatra = await db.products.find_one({"slug": "nakshatra-mala"}, {"_id": 0, "variants": 1})
     indra = await db.products.find_one({"slug": "indramala"}, {"_id": 0, "variants": 1})
     sample_variant_doc = await db.products.find_one({"show_variants": True, "variants.0.image_urls.1": {"$exists": True}}, {"_id": 0, "slug": 1})
+    sample_eyebrow_doc = await db.products.find_one({"variants.0.eyebrow": {"$exists": True, "$ne": ""}}, {"_id": 0, "slug": 1})
     products_need_refresh = (
         count == 0
         or not settings
@@ -224,6 +228,7 @@ async def seed_data():
         or not nakshatra
         or ((len(indra.get("variants", [])) < 7) if indra else True)
         or not sample_variant_doc
+        or not sample_eyebrow_doc
     )
     if products_need_refresh:
         for product in create_products():
