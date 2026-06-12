@@ -161,11 +161,11 @@ backend:
 frontend:
   - task: "Hero banner size and text position adjustment"
     implemented: true
-    working: "NA"
+    working: true
     file: "frontend/src/App.css"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
@@ -190,13 +190,16 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Frontend smoke check passed: page loads, hero title now has spaced/stylish lines, collection title is two lines, first 21 Mukhi variant button reads 21 #1, and Nakshatra Mala section exists. Screenshot saved at /app/test_reports/latest_product_updates_smoke.jpeg. Full UI testing still requires user permission."
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive UI testing completed. VERIFIED: (1) Landing page hero visible with banner, header/nav unchanged, hero title has three text lines displayed correctly (Higher Mukhi of / Rudralife / Rare Collection), Inquiry Now button opens modal with WhatsApp number (+91 72088 19922) and valid wa.me link (2) Collection heading displays two lines correctly: 'Higher Mukhi of Rudralife' and 'Rare Collection' with proper span structure (3) 21 Mukhi has 4 variant buttons with correct labels: 21 #1, 21 #2, 21 #3, 21 #4 (4) Clicking variants updates eyebrow/title/content consistently - tested variant 2 shows title '21 #2' and content starts with '21 #2' (5) 29 Mukhi shows variant title '29 #1' and content starts with '29 #1' (6) Nakshatra Mala section exists after 28 Mukhi and before 29 Mukhi with See More link, detail page has carousel with prev/next controls (7) Indra Mala has See More link and detail page carousel (8) Admin login works with credentials from test_credentials.md (9) Admin 21 Mukhi editor shows all required controls: Rare Collection label input, variant title input, two image preview boxes, two URL fields, two upload controls per variant (10) All product fields editable: name, subtitle, short content, full content, deity title/content, benefits, alignment (11) Nakshatra Mala admin has 5 carousel entries with image controls (12) Indra Mala admin has 7 carousel entries with image controls (13) No console errors found. MINOR OBSERVATIONS: 29 Mukhi and carousel images on Nakshatra/Indra detail pages show same image (likely only one image URL populated in backend data, not a code issue). All core functionality working correctly."
 
 
 
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 4
+  test_sequence: 5
   run_ui: true
 test_plan:
   current_focus:
@@ -224,4 +227,9 @@ agent_communication:
     message: "Backend regression testing completed after full-editable-variant-copy-v9 schema update. All 28 tests passed. CRITICAL FIX APPLIED: Added sample_eyebrow_doc check to seed_data idempotency logic (server.py line 223) to ensure products refresh when eyebrow field is missing or empty. This fix was necessary because existing products in database had empty eyebrow values and weren't being refreshed. Verified: (1) DATA_VERSION is full-editable-variant-copy-v9 (2) Variant model has eyebrow field populated with correct format 'Rare Collection 01', 'Rare Collection 02', etc. (3) /api/site returns eyebrow field in all variants (4) PUT /api/admin/products/{slug} successfully updates and persists variant eyebrow/title/short_content/image_urls - tested with 22-mukhi product (5) All previous schema checks still pass: Nakshatra Mala at order 10, Indra Mala 7 variants, normal variants 2 image_urls, 29 Mukhi image-left alignment (6) Upload endpoint working with all image extensions. All backend APIs working correctly. No backend blockers found."
   - agent: "testing"
     message: "Backend regression testing completed after variant-label-sync-v10 update. All 31 tests passed including 2 new variant label sync tests. Verified: (1) DATA_VERSION is variant-label-sync-v10 (2) Seed idempotency correctly implemented on server.py line 224 - checks 21-mukhi variants.0.title == '21 #1' and short_content starts with '^21 #1' using regex (3) All normal variants have matching button/title labels: 21 #1, 21 #2, 21 #3, 21 #4, 22 #1, 23 #1, 23 #2, 25 #1, 25 #2, etc. (4) All variant short_content fields start with the same label as the title (verified 14 total variants across all normal products) (5) All previous checks still pass: Variant eyebrow field, image_urls with 2 URLs for normal variants, Nakshatra Mala at order 10, Indra Mala with 7 carousel variants, 29 Mukhi alignment image-left, upload endpoint with all extensions (6) All 17 backend APIs working correctly. No backend blockers found."
+  - agent: "main"
+    message: "User replied Autoanswer, interpreted as permission to run frontend UI testing. Frontend task needs validation for public labels/content matching, admin A-to-Z editable controls, two image slots per variant, Nakshatra/Indra carousel setup, and Inquiry Now modal."
+  - agent: "testing"
+    message: "Comprehensive frontend UI testing completed successfully. All requested features verified and working: (1) Hero section displays correctly with three text lines, Inquiry Now button opens modal with WhatsApp contact (2) Collection heading shows two lines as expected (3) 21 Mukhi has 4 variant buttons (21 #1 through 21 #4) with consistent eyebrow/title/content updates on click (4) 29 Mukhi displays variant title '29 #1' with matching content prefix (5) Nakshatra Mala positioned correctly after 28 Mukhi and before 29 Mukhi with See More link and detail carousel (6) Indra Mala has See More link and detail carousel (7) Admin login works, all product fields editable (8) 21 Mukhi admin shows Rare Collection label input, variant title input, two image preview boxes, two URL fields, two upload controls per variant (9) Nakshatra Mala admin has 5 carousel entries (10) Indra Mala admin has 7 carousel entries. Minor observation: Some carousel images show same image (backend data has only one image URL populated for those variants). No console errors. All core functionality working correctly."
+
 
