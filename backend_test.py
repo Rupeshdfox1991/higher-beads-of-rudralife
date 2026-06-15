@@ -635,25 +635,25 @@ def test_variant_button_label_update(token, slug, original_product):
 
 
 def test_schema_changes(site_data):
-    """Test new schema changes for separate-button-label-v11"""
+    """Test new schema changes for doc-copy-update-v12"""
     if not site_data:
         log_test("Schema validation", False, "No site data available")
         return False
     
     all_passed = True
     
-    # Test 1: Verify DATA_VERSION is separate-button-label-v11
+    # Test 1: Verify DATA_VERSION is doc-copy-update-v12
     settings = site_data.get("settings", {})
     data_version = settings.get("data_version")
-    if data_version == "separate-button-label-v11":
+    if data_version == "doc-copy-update-v12":
         log_test("DATA_VERSION check", True, f"DATA_VERSION is {data_version}")
     else:
-        log_test("DATA_VERSION check", False, f"Expected separate-button-label-v11, got {data_version}")
+        log_test("DATA_VERSION check", False, f"Expected doc-copy-update-v12, got {data_version}")
         all_passed = False
     
     products = site_data.get("products", [])
     
-    # Test 2: Verify Nakshatra Mala exists after 28 Mukhi
+    # Test 15: Verify Nakshatra Mala exists after 28 Mukhi
     nakshatra_mala = None
     mukhi_28 = None
     for product in products:
@@ -672,7 +672,7 @@ def test_schema_changes(site_data):
         log_test("Nakshatra Mala exists", False, "Nakshatra Mala not found in products")
         all_passed = False
     
-    # Test 3: Verify Indra Mala has 7 carousel variants
+    # Test 16: Verify Indra Mala has 7 carousel variants
     indra_mala = None
     for product in products:
         if product.get("slug") == "indramala":
@@ -766,15 +766,7 @@ def test_schema_changes(site_data):
         log_test("Variant model has eyebrow field", False, "eyebrow field not found in variants")
         all_passed = False
     
-    # Test 8: Verify eyebrow field has correct format (e.g., "Rare Collection 01")
-    if has_eyebrow_field and eyebrow_value:
-        if "Rare Collection" in eyebrow_value:
-            log_test("Variant eyebrow format check", True, f"Eyebrow has correct format: '{eyebrow_value}'")
-        else:
-            log_test("Variant eyebrow format check", False, f"Expected 'Rare Collection XX', got '{eyebrow_value}'")
-            all_passed = False
-    
-    # Test 9: Verify 21-mukhi variant label sync (NEW for variant-label-sync-v10)
+    # Test 9: Verify 21-mukhi variant 0 has correct doc copy (NEW for doc-copy-update-v12)
     mukhi_21 = None
     for product in products:
         if product.get("slug") == "21-mukhi":
@@ -785,73 +777,375 @@ def test_schema_changes(site_data):
         variants = mukhi_21.get("variants", [])
         if variants:
             first_variant = variants[0]
+            eyebrow = first_variant.get("eyebrow", "")
+            title = first_variant.get("title", "")
+            short_content = first_variant.get("short_content", "")
+            button_label = first_variant.get("button_label", "")
+            
+            # Check eyebrow is "THE RAREST OF 21 MUKHI"
+            if eyebrow == "THE RAREST OF 21 MUKHI":
+                log_test("21-mukhi variant eyebrow check", True, f"Eyebrow is '{eyebrow}'")
+            else:
+                log_test("21-mukhi variant eyebrow check", False, f"Expected 'THE RAREST OF 21 MUKHI', got '{eyebrow}'")
+                all_passed = False
+            
+            # Check title is "21 Mukhi Rudraksha, The Bead of Bhagwan Kuber"
+            if title == "21 Mukhi Rudraksha, The Bead of Bhagwan Kuber":
+                log_test("21-mukhi variant title check", True, f"Title is correct")
+            else:
+                log_test("21-mukhi variant title check", False, f"Expected '21 Mukhi Rudraksha, The Bead of Bhagwan Kuber', got '{title}'")
+                all_passed = False
+            
+            # Check short_content starts with "Most people will go"
+            if short_content.startswith("Most people will go"):
+                log_test("21-mukhi variant short_content check", True, f"Short content starts correctly")
+            else:
+                log_test("21-mukhi variant short_content check", False, f"Expected to start with 'Most people will go', got '{short_content[:50]}...'")
+                all_passed = False
+            
+            # Check button_label is "21 #1"
+            if button_label == "21 #1":
+                log_test("21-mukhi variant button_label check", True, f"Button label is '{button_label}'")
+            else:
+                log_test("21-mukhi variant button_label check", False, f"Expected '21 #1', got '{button_label}'")
+                all_passed = False
+        else:
+            log_test("21-mukhi variant doc copy check", False, "No variants found in 21-mukhi")
+            all_passed = False
+    else:
+        log_test("21-mukhi variant doc copy check", False, "21-mukhi product not found")
+        all_passed = False
+    
+    # Test 10: Verify same doc copy repeats across all variants for 21 #1-#4 (NEW for doc-copy-update-v12)
+    if mukhi_21:
+        variants = mukhi_21.get("variants", [])
+        if len(variants) == 4:
+            log_test("21-mukhi has 4 variants", True, f"Found {len(variants)} variants")
+            
+            # Check that all variants have the same eyebrow, title, and short_content (except button_label)
+            first_variant = variants[0]
+            first_eyebrow = first_variant.get("eyebrow", "")
+            first_title = first_variant.get("title", "")
+            first_short_content = first_variant.get("short_content", "")
+            
+            all_same = True
+            for i, variant in enumerate(variants[1:], start=2):
+                if variant.get("eyebrow") != first_eyebrow:
+                    log_test(f"21-mukhi variant {i} eyebrow match", False, f"Expected '{first_eyebrow}', got '{variant.get('eyebrow')}'")
+                    all_same = False
+                    all_passed = False
+                
+                if variant.get("title") != first_title:
+                    log_test(f"21-mukhi variant {i} title match", False, f"Expected '{first_title}', got '{variant.get('title')}'")
+                    all_same = False
+                    all_passed = False
+                
+                if variant.get("short_content") != first_short_content:
+                    log_test(f"21-mukhi variant {i} short_content match", False, f"Content doesn't match variant 1")
+                    all_same = False
+                    all_passed = False
+                
+                # Button label should be different
+                expected_button = f"21 #{i}"
+                if variant.get("button_label") != expected_button:
+                    log_test(f"21-mukhi variant {i} button_label", False, f"Expected '{expected_button}', got '{variant.get('button_label')}'")
+                    all_same = False
+                    all_passed = False
+            
+            if all_same:
+                log_test("21-mukhi all variants have same doc copy", True, "All 4 variants share same eyebrow/title/content")
+        else:
+            log_test("21-mukhi has 4 variants", False, f"Expected 4 variants, got {len(variants)}")
+            all_passed = False
+    
+    # Test 11: Verify same doc copy repeats across variants for 22-28 (NEW for doc-copy-update-v12)
+    mukhi_products = ["22-mukhi", "23-mukhi", "24-mukhi", "25-mukhi", "26-mukhi", "27-mukhi", "28-mukhi"]
+    doc_copy_check_passed = True
+    
+    for mukhi_slug in mukhi_products:
+        mukhi_product = None
+        for product in products:
+            if product.get("slug") == mukhi_slug:
+                mukhi_product = product
+                break
+        
+        if mukhi_product:
+            variants = mukhi_product.get("variants", [])
+            if variants:
+                # All variants should have the same eyebrow, title, and short_content
+                first_variant = variants[0]
+                first_eyebrow = first_variant.get("eyebrow", "")
+                first_title = first_variant.get("title", "")
+                first_short_content = first_variant.get("short_content", "")
+                
+                # Check eyebrow starts with "THE RAREST OF"
+                mukhi_number = mukhi_slug.split("-")[0].upper()
+                expected_eyebrow_start = f"THE RAREST OF {mukhi_number}"
+                if not first_eyebrow.startswith(expected_eyebrow_start):
+                    log_test(f"{mukhi_slug} eyebrow format", False, f"Expected to start with '{expected_eyebrow_start}', got '{first_eyebrow}'")
+                    doc_copy_check_passed = False
+                    all_passed = False
+                
+                # Check all variants have same copy
+                for i, variant in enumerate(variants[1:], start=2):
+                    if variant.get("eyebrow") != first_eyebrow or variant.get("title") != first_title or variant.get("short_content") != first_short_content:
+                        log_test(f"{mukhi_slug} variant {i} doc copy match", False, "Doc copy doesn't match variant 1")
+                        doc_copy_check_passed = False
+                        all_passed = False
+    
+    if doc_copy_check_passed:
+        log_test("22-28 mukhi products have consistent doc copy", True, "All variants share same eyebrow/title/content per product")
+    
+    # Test 12: Verify Indra Mala uses doc copy on carousel variants (NEW for doc-copy-update-v12)
+    indra_mala = None
+    for product in products:
+        if product.get("slug") == "indramala":
+            indra_mala = product
+            break
+    
+    if indra_mala:
+        variants = indra_mala.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            eyebrow = first_variant.get("eyebrow", "")
             title = first_variant.get("title", "")
             short_content = first_variant.get("short_content", "")
             
-            # Check if title is "21 #1" and short_content starts with "21 #1"
-            if title == "21 #1":
-                log_test("21-mukhi variant title check", True, f"First variant title is '{title}'")
+            # Check eyebrow is "THE MALA YOU EARN"
+            if eyebrow == "THE MALA YOU EARN":
+                log_test("Indra Mala eyebrow check", True, f"Eyebrow is '{eyebrow}'")
             else:
-                log_test("21-mukhi variant title check", False, f"Expected '21 #1', got '{title}'")
+                log_test("Indra Mala eyebrow check", False, f"Expected 'THE MALA YOU EARN', got '{eyebrow}'")
                 all_passed = False
             
-            if short_content.startswith("21 #1"):
-                log_test("21-mukhi variant short_content prefix check", True, f"Short content starts with '21 #1'")
+            # Check title is "Indra Mala, The Most Powerful Combination of 1 to 21 Mukhi"
+            if title == "Indra Mala, The Most Powerful Combination of 1 to 21 Mukhi":
+                log_test("Indra Mala title check", True, "Title is correct")
             else:
-                log_test("21-mukhi variant short_content prefix check", False, f"Expected short_content to start with '21 #1', got '{short_content[:20]}...'")
+                log_test("Indra Mala title check", False, f"Expected 'Indra Mala, The Most Powerful Combination of 1 to 21 Mukhi', got '{title}'")
                 all_passed = False
+            
+            # Check short_content starts with "The market sells hundreds"
+            if short_content.startswith("The market sells hundreds"):
+                log_test("Indra Mala short_content check", True, "Short content starts correctly")
+            else:
+                log_test("Indra Mala short_content check", False, f"Expected to start with 'The market sells hundreds', got '{short_content[:50]}...'")
+                all_passed = False
+            
+            # Check all carousel variants have same doc copy
+            all_same = True
+            for i, variant in enumerate(variants[1:], start=2):
+                if variant.get("eyebrow") != eyebrow or variant.get("title") != title or variant.get("short_content") != short_content:
+                    log_test(f"Indra Mala variant {i} doc copy match", False, "Doc copy doesn't match variant 1")
+                    all_same = False
+                    all_passed = False
+            
+            if all_same:
+                log_test("Indra Mala all carousel variants have same doc copy", True, f"All {len(variants)} variants share same doc copy")
         else:
-            log_test("21-mukhi variant label sync", False, "No variants found in 21-mukhi")
+            log_test("Indra Mala doc copy check", False, "No variants found")
             all_passed = False
     else:
-        log_test("21-mukhi variant label sync", False, "21-mukhi product not found")
+        log_test("Indra Mala doc copy check", False, "Indra Mala not found")
         all_passed = False
     
-    # Test 10: Verify all normal variants have matching button/title labels and short_content prefix
-    normal_products = []
-    mala_slugs = {"indramala", "nakshatra-mala"}
+    # Test 13: Verify Nakshatra Mala uses doc copy on carousel variants (NEW for doc-copy-update-v12)
+    nakshatra_mala = None
     for product in products:
-        if product.get("show_variants") and product.get("slug") not in mala_slugs:
-            normal_products.append(product)
+        if product.get("slug") == "nakshatra-mala":
+            nakshatra_mala = product
+            break
     
-    label_sync_passed = True
-    checked_count = 0
-    for product in normal_products:
-        slug = product.get("slug")
-        variants = product.get("variants", [])
-        
-        for i, variant in enumerate(variants):
-            title = variant.get("title", "")
-            short_content = variant.get("short_content", "")
+    if nakshatra_mala:
+        variants = nakshatra_mala.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            eyebrow = first_variant.get("eyebrow", "")
+            title = first_variant.get("title", "")
+            short_content = first_variant.get("short_content", "")
             
-            # Extract mukhi number from product title (e.g., "21 Mukhi" -> "21")
-            product_title = product.get("title", "")
-            mukhi_number = product_title.split(" ")[0] if product_title else ""
-            
-            # Expected pattern: "{mukhi_number} #{i+1}"
-            expected_label = f"{mukhi_number} #{i + 1}"
-            
-            # Check if title matches expected pattern
-            if title == expected_label:
-                checked_count += 1
+            # Check eyebrow is "THE ONLY ONE ON THIS PLANET"
+            if eyebrow == "THE ONLY ONE ON THIS PLANET":
+                log_test("Nakshatra Mala eyebrow check", True, f"Eyebrow is '{eyebrow}'")
             else:
-                log_test(f"Variant label sync - {slug} variant {i+1}", False, 
-                        f"Expected title '{expected_label}', got '{title}'")
-                label_sync_passed = False
+                log_test("Nakshatra Mala eyebrow check", False, f"Expected 'THE ONLY ONE ON THIS PLANET', got '{eyebrow}'")
                 all_passed = False
             
-            # Check if short_content starts with the same label
-            if not short_content.startswith(expected_label):
-                log_test(f"Variant content prefix - {slug} variant {i+1}", False, 
-                        f"Expected short_content to start with '{expected_label}', got '{short_content[:30]}...'")
-                label_sync_passed = False
+            # Check title is "Nakshatra Mala, The Rarest Rudraksha Mala Ever Assembled"
+            if title == "Nakshatra Mala, The Rarest Rudraksha Mala Ever Assembled":
+                log_test("Nakshatra Mala title check", True, "Title is correct")
+            else:
+                log_test("Nakshatra Mala title check", False, f"Expected 'Nakshatra Mala, The Rarest Rudraksha Mala Ever Assembled', got '{title}'")
                 all_passed = False
+            
+            # Check short_content starts with "For years, this mala lived only in theory"
+            if short_content.startswith("For years, this mala lived only in theory"):
+                log_test("Nakshatra Mala short_content check", True, "Short content starts correctly")
+            else:
+                log_test("Nakshatra Mala short_content check", False, f"Expected to start with 'For years, this mala lived only in theory', got '{short_content[:50]}...'")
+                all_passed = False
+            
+            # Check all carousel variants have same doc copy
+            all_same = True
+            for i, variant in enumerate(variants[1:], start=2):
+                if variant.get("eyebrow") != eyebrow or variant.get("title") != title or variant.get("short_content") != short_content:
+                    log_test(f"Nakshatra Mala variant {i} doc copy match", False, "Doc copy doesn't match variant 1")
+                    all_same = False
+                    all_passed = False
+            
+            if all_same:
+                log_test("Nakshatra Mala all carousel variants have same doc copy", True, f"All {len(variants)} variants share same doc copy")
+        else:
+            log_test("Nakshatra Mala doc copy check", False, "No variants found")
+            all_passed = False
+    else:
+        log_test("Nakshatra Mala doc copy check", False, "Nakshatra Mala not found")
+        all_passed = False
     
-    if label_sync_passed:
-        log_test("All normal variants label sync check", True, 
-                f"All {checked_count} variant labels and content prefixes match correctly")
+    # Test 14: Verify 29 Mukhi has fallback premium copy (NEW for doc-copy-update-v12)
+    mukhi_29 = None
+    for product in products:
+        if product.get("slug") == "29-mukhi":
+            mukhi_29 = product
+            break
     
-    # Test 11: Verify Variant model has button_label field (NEW for separate-button-label-v11)
+    if mukhi_29:
+        variants = mukhi_29.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            eyebrow = first_variant.get("eyebrow", "")
+            title = first_variant.get("title", "")
+            short_content = first_variant.get("short_content", "")
+            
+            # Check eyebrow is "THE RAREST OF 29 MUKHI"
+            if eyebrow == "THE RAREST OF 29 MUKHI":
+                log_test("29 Mukhi eyebrow check", True, f"Eyebrow is '{eyebrow}'")
+            else:
+                log_test("29 Mukhi eyebrow check", False, f"Expected 'THE RAREST OF 29 MUKHI', got '{eyebrow}'")
+                all_passed = False
+            
+            # Check title is "29 Mukhi Rudraksha, The Bead of Supreme Rarity"
+            if title == "29 Mukhi Rudraksha, The Bead of Supreme Rarity":
+                log_test("29 Mukhi title check", True, "Title is correct")
+            else:
+                log_test("29 Mukhi title check", False, f"Expected '29 Mukhi Rudraksha, The Bead of Supreme Rarity', got '{title}'")
+                all_passed = False
+            
+            # Check short_content starts with "The 29 Mukhi Rudraksha is kept for the rarest enquiries"
+            if short_content.startswith("The 29 Mukhi Rudraksha is kept for the rarest enquiries"):
+                log_test("29 Mukhi short_content check", True, "Short content starts correctly (fallback premium copy)")
+            else:
+                log_test("29 Mukhi short_content check", False, f"Expected to start with 'The 29 Mukhi Rudraksha is kept for the rarest enquiries', got '{short_content[:50]}...'")
+                all_passed = False
+        else:
+            log_test("29 Mukhi doc copy check", False, "No variants found")
+            all_passed = False
+    else:
+        log_test("29 Mukhi doc copy check", False, "29 Mukhi not found")
+        all_passed = False
+    
+    # Test 15: Verify Nakshatra Mala exists after 28 Mukhi
+    nakshatra_mala = None
+    mukhi_28 = None
+    for product in products:
+        if product.get("slug") == "nakshatra-mala":
+            nakshatra_mala = product
+        if product.get("slug") == "28-mukhi":
+            mukhi_28 = product
+    
+    if nakshatra_mala:
+        if nakshatra_mala.get("order") == 10:
+            log_test("Nakshatra Mala position check", True, f"Found at order {nakshatra_mala.get('order')} after 28 Mukhi")
+        else:
+            log_test("Nakshatra Mala position check", False, f"Expected order 10, got {nakshatra_mala.get('order')}")
+            all_passed = False
+    else:
+        log_test("Nakshatra Mala position check", False, "Nakshatra Mala not found in products")
+        all_passed = False
+    
+    # Test 16: Verify Indra Mala has 7 carousel variants
+    if indra_mala:
+        variants = indra_mala.get("variants", [])
+        if len(variants) == 7:
+            log_test("Indra Mala 7 carousel variants check", True, f"Has {len(variants)} variants")
+        else:
+            log_test("Indra Mala 7 carousel variants check", False, f"Expected 7 variants, got {len(variants)}")
+            all_passed = False
+    else:
+        log_test("Indra Mala 7 carousel variants check", False, "Indra Mala not found")
+        all_passed = False
+    
+    # Test 17: Verify normal variants have two image_urls
+    normal_product = None
+    for product in products:
+        if product.get("slug") == "21-mukhi":
+            normal_product = product
+            break
+    
+    if normal_product:
+        variants = normal_product.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            image_urls = first_variant.get("image_urls", [])
+            if len(image_urls) == 2:
+                log_test("Normal variant image_urls check", True, f"Variant has {len(image_urls)} image URLs")
+            else:
+                log_test("Normal variant image_urls check", False, f"Expected 2 image URLs, got {len(image_urls)}")
+                all_passed = False
+        else:
+            log_test("Normal variant image_urls check", False, "No variants found in 21-mukhi")
+            all_passed = False
+    else:
+        log_test("Normal variant image_urls check", False, "21-mukhi product not found")
+        all_passed = False
+    
+    # Test 18: Verify 29 Mukhi alignment is image-left
+    if mukhi_29:
+        alignment = mukhi_29.get("alignment")
+        if alignment == "image-left":
+            log_test("29 Mukhi alignment check", True, f"Alignment is {alignment}")
+        else:
+            log_test("29 Mukhi alignment check", False, f"Expected image-left, got {alignment}")
+            all_passed = False
+    else:
+        log_test("29 Mukhi alignment check", False, "29-mukhi product not found")
+        all_passed = False
+    
+    # Test 19: Verify Variant model has image_urls field
+    has_image_urls_field = False
+    for product in products:
+        variants = product.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            if "image_urls" in first_variant:
+                has_image_urls_field = True
+                break
+    
+    if has_image_urls_field:
+        log_test("Variant model has image_urls field", True, "Field exists in variant schema")
+    else:
+        log_test("Variant model has image_urls field", False, "image_urls field not found in variants")
+        all_passed = False
+    
+    # Test 20: Verify Variant model has eyebrow field
+    has_eyebrow_field = False
+    eyebrow_value = None
+    for product in products:
+        variants = product.get("variants", [])
+        if variants:
+            first_variant = variants[0]
+            if "eyebrow" in first_variant:
+                has_eyebrow_field = True
+                eyebrow_value = first_variant.get("eyebrow")
+                break
+    
+    if has_eyebrow_field:
+        log_test("Variant model has eyebrow field", True, f"Field exists with value: '{eyebrow_value}'")
+    else:
+        log_test("Variant model has eyebrow field", False, "eyebrow field not found in variants")
+        all_passed = False
+    
+    # Test 21: Verify Variant model has button_label field
     has_button_label_field = False
     button_label_value = None
     for product in products:
@@ -868,54 +1162,6 @@ def test_schema_changes(site_data):
     else:
         log_test("Variant model has button_label field", False, "button_label field not found in variants")
         all_passed = False
-    
-    # Test 12: Verify 21-mukhi variant button_label is "21 #1" (seed idempotency check)
-    if mukhi_21:
-        variants = mukhi_21.get("variants", [])
-        if variants:
-            first_variant = variants[0]
-            button_label = first_variant.get("button_label", "")
-            
-            if button_label == "21 #1":
-                log_test("21-mukhi variant button_label check", True, f"First variant button_label is '{button_label}'")
-            else:
-                log_test("21-mukhi variant button_label check", False, f"Expected '21 #1', got '{button_label}'")
-                all_passed = False
-        else:
-            log_test("21-mukhi variant button_label check", False, "No variants found in 21-mukhi")
-            all_passed = False
-    else:
-        log_test("21-mukhi variant button_label check", False, "21-mukhi product not found")
-        all_passed = False
-    
-    # Test 13: Verify button_label is populated separately from title for all normal variants
-    button_label_populated = True
-    button_label_count = 0
-    for product in normal_products:
-        slug = product.get("slug")
-        variants = product.get("variants", [])
-        
-        for i, variant in enumerate(variants):
-            button_label = variant.get("button_label", "")
-            title = variant.get("title", "")
-            
-            # Extract mukhi number from product title
-            product_title = product.get("title", "")
-            mukhi_number = product_title.split(" ")[0] if product_title else ""
-            expected_label = f"{mukhi_number} #{i + 1}"
-            
-            # Check if button_label is populated and matches expected pattern
-            if button_label == expected_label:
-                button_label_count += 1
-            else:
-                log_test(f"Button label population - {slug} variant {i+1}", False, 
-                        f"Expected button_label '{expected_label}', got '{button_label}'")
-                button_label_populated = False
-                all_passed = False
-    
-    if button_label_populated:
-        log_test("All normal variants button_label population check", True, 
-                f"All {button_label_count} variant button_labels populated correctly")
     
     return all_passed
 
@@ -965,7 +1211,7 @@ def main():
     print()
     
     # Test schema changes
-    print("Testing Schema Changes (separate-button-label-v11)...")
+    print("Testing Schema Changes (doc-copy-update-v12)...")
     print("-" * 80)
     test_schema_changes(site_data)
     

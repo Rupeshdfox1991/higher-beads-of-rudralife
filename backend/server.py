@@ -38,7 +38,7 @@ DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 BANNER_URL = "https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "separate-button-label-v11"
+DATA_VERSION = "doc-copy-update-v12"
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
@@ -49,6 +49,65 @@ RUDRA_IMAGES = {
     "variant_b": "https://rudralife.com/rudraksha-recommendation/images/rudraksha/Trijitu-Rudraksha.jpg",
     "mala": "https://rudralife.com/rudraksha-recommendation/images/rudraksha/Siddha-Mala-Without-Gold.jpg",
 }
+
+DOC_COPY = {
+    "indramala": {
+        "headline": "THE MALA YOU EARN",
+        "subline": "Indra Mala, The Most Powerful Combination of 1 to 21 Mukhi",
+        "text": "The market sells hundreds of Indra Malas a year. We make one. Maybe two. Because the moment you compromise on a single bead, you don't have an Indra Mala anymore, you have what the market is full of. Ours begins with a perfectly round 21 Mukhi from Nepal, a bead so rare that entire seasons pass without one worthy of carrying this mala's name. Around it, every Mukhi from 1 to 21, each one hand-picked, aura-tested, and energised with 1,25,000 chants. In 25 years, we have placed this in very few hands. The ones who hold it know exactly why.",
+    },
+    "21-mukhi": {
+        "headline": "THE RAREST OF 21 MUKHI",
+        "subline": "21 Mukhi Rudraksha, The Bead of Bhagwan Kuber",
+        "text": "Most people will go their whole life without seeing a real one. This is Kuber's bead, the treasurer of the Devas himself, and it does something no other bead does. It doesn't just bring wealth. It teaches wealth to stay. We don't sell it to whoever asks. We hold it until the right hands arrive. The scriptures say this bead reaches only the fortunate. After 25 years of sourcing, we'll tell you the same thing. And what's here now may not be here next season.",
+    },
+    "22-mukhi": {
+        "headline": "THE RAREST OF 22 MUKHI",
+        "subline": "22 Mukhi Rudraksha, The Bead That Removes Fear of Death",
+        "text": "Under every fear a person carries, there's one fear holding them all up. This bead works on that one. Blessed by Kaal Bhairav, Chandra Kuber and Vidya Lakshmi, it gives what no amount of wealth can: fearlessness, command, and the wisdom to protect what you've built. Think about it. Most people spend their lives guarding their wealth. The one who wears this bead is guarded by Bhairav himself. We've seen very few of these in 25 years. Even fewer have left our hands.",
+    },
+    "23-mukhi": {
+        "headline": "THE RAREST OF 23 MUKHI",
+        "subline": "23 Mukhi Rudraksha, The Bead of Charm, Command and Wealth",
+        "text": "You've seen people like this. They walk into a room, and the room adjusts. That's not luck. That's alignment. This bead carries the blessing of Sneha Kuber and Adi Lakshmi, the first form of the Goddess, the one from whom all others came. It sharpens your presence. It pulls opportunity toward you. And it quietly removes the one thing that ruins capable people, the ego. Business, politics, creative work, wherever influence decides the outcome, this bead belongs. It won't make you louder. It'll make it impossible for you to ignore.",
+    },
+    "24-mukhi": {
+        "headline": "THE RAREST OF 24 MUKHI",
+        "subline": "24 Mukhi Rudraksha, The Bead of the Hundred Healers",
+        "text": "There's a star in our scriptures called Shatabhisha. The hundred healers. This bead answers to that star. Blessed by Gaja Lakshmi and Amrit Kuber, it strengthens the body, steadies the heart, and opens the third eye, working on the Anahata and Ajna chakras at the same time, which almost no bead can do. We've noticed something over 25 years. The people who ask for this bead are doctors. Healers. The ones everyone else leans on. Because someone has to restore the one who restores others. Healing hands deserve a healing bead.",
+    },
+    "25-mukhi": {
+        "headline": "THE RAREST OF 25 MUKHI",
+        "subline": "25 Mukhi Rudraksha, The Bead That Clears Karmic Debt",
+        "text": "Sometimes you've done everything right, and the door still won't open. Our scriptures have a name for that; the obstacle isn't from this life. This bead is blessed by Veer Kuber and Veer Lakshmi, the fearless forms of wealth, and it works where effort can't reach: on the karmic debt silently blocking what you've already earned. And once the path clears, you'll notice something. Prosperity stops needing to be chased. It starts arriving. The confidence that follows isn't the loud kind. It's the quiet kind, the kind that comes from knowing the road is finally open.",
+    },
+    "26-mukhi": {
+        "headline": "THE RAREST OF 26 MUKHI",
+        "subline": "26 Mukhi Rudraksha, The Bead of Certain Victory",
+        "text": "Vijay means victory. But not the loud kind, the kind that's decided long before anyone sees it. Blessed by Vijaya Lakshmi and Vijay Kuber, aligned with Uttara Bhadrapada Nakshatra, this bead grants success in everything you take up. And it does one more thing, quietly. It dissolves the ego and the anger, because in 25 years, we've watched more winners destroyed by their own temper than by any rival. This is the breed of leaders who hold their ground without raising their voice. The victory it gives is calm. And it's complete.",
+    },
+    "27-mukhi": {
+        "headline": "THE RAREST OF 27 MUKHI",
+        "subline": "27 Mukhi Rudraksha, The Bead That Protects From Loss",
+        "text": "Ask anyone who's built something. Earning wealth was one battle. Not losing it, that's the longer one. This bead is blessed by Dhan-Dhanya Lakshmi and Aishvarya Kuber, and aligned with Revati, the final Nakshatra, the star of completion. It doesn't just attract abundance. It seals it. Money that grows. A home that stays peaceful. Health that holds. Prosperity that covers everything, not just the account. For the one who wants wealth in every form and never wants to watch it slip away.",
+    },
+    "28-mukhi": {
+        "headline": "THE RAREST OF 28 MUKHI",
+        "subline": "28 Mukhi Rudraksha, The Bead of the Eight Lakshmis",
+        "text": "Eight forms of Lakshmi. Wealth, courage, knowledge, victory, power, every blessing a human life can hold, carried in one bead. Blessed by Shakti Kuber and Ashta Lakshmi, and born under Abhijit, the one Nakshatra under which no endeavour fails. Now here's the honest part. We don't get one of these every season. We don't get one every few seasons. This is among the rarest things nature has ever made. And when one arrives, it's usually spoken for before most people even hear it exists.",
+    },
+    "nakshatra-mala": {
+        "headline": "THE ONLY ONE ON THIS PLANET",
+        "subline": "Nakshatra Mala, The Rarest Rudraksha Mala Ever Assembled",
+        "text": "For years, this mala lived only in theory. Scholars reasoned that if there are 27 Nakshatras, nature must produce Rudraksha up to 27 Mukhi to represent them — but no one had ever gathered the beads beyond 21. In 2005, we did. Rudralife became the first, and still the only, organisation on this planet to assemble the complete mala: 1 to 27 Mukhi, all 27 Nakshatras. When you come for it, you are not buying a mala. You are buying 25 years of Rudralife's trust, knowledge, and research that no one else has ever done. There is no second one. Anywhere.",
+    },
+    "29-mukhi": {
+        "headline": "THE RAREST OF 29 MUKHI",
+        "subline": "29 Mukhi Rudraksha, The Bead of Supreme Rarity",
+        "text": "The 29 Mukhi Rudraksha is kept for the rarest enquiries, the kind where availability, authenticity and destiny must all meet at the same time. It is a collector-level bead for people who understand that some Rudraksha are not simply bought; they are entrusted. Every detail deserves personal guidance, certification review and a private conversation before it leaves Rudralife's hands.",
+    },
+}
+
 
 
 # Define Models
@@ -184,13 +243,14 @@ def create_products() -> List[Product]:
         if slug in mala_slugs:
             carousel_count = 7 if slug == "indramala" else 5
             label = "Indra Mala" if slug == "indramala" else "Nakshatra Mala"
+            copy = DOC_COPY.get(slug, {"headline": f"Rare Collection {order:02d}", "subline": subtitle, "text": summary})
             variants = [
                 Variant(
-                    title=f"{label} — Carousel View {i + 1}",
+                    title=copy["subline"],
                     image_url=carousel_images[i % len(carousel_images)],
                     image_urls=[carousel_images[i % len(carousel_images)]],
-                    short_content=f"{label} carousel image {i + 1} for premium detail page presentation.",
-                    eyebrow=f"Rare Collection {i + 1:02d}",
+                    short_content=copy["text"],
+                    eyebrow=copy["headline"],
                     button_label=f"{label} {i + 1}",
                 )
                 for i in range(carousel_count)
@@ -198,13 +258,14 @@ def create_products() -> List[Product]:
         else:
             count = option_counts.get(slug, 1)
             mukhi_number = title.split(" ")[0]
+            copy = DOC_COPY.get(slug, {"headline": f"THE RAREST OF {mukhi_number} MUKHI", "subline": subtitle, "text": summary})
             variants = [
                 Variant(
-                    title=f"{mukhi_number} #{i + 1}",
+                    title=copy["subline"],
                     image_url=option_images[i % len(option_images)],
                     image_urls=[option_images[i % len(option_images)], option_images[(i + 1) % len(option_images)]],
-                    short_content=f"{mukhi_number} #{i + 1} for {title}: a distinct rare-collection presentation with bead and hand-held photo support. This can be fully edited from the admin panel.",
-                    eyebrow=f"Rare Collection {i + 1:02d}",
+                    short_content=copy["text"],
+                    eyebrow=copy["headline"],
                     button_label=f"{mukhi_number} #{i + 1}",
                 )
                 for i in range(count)
@@ -224,7 +285,7 @@ async def seed_data():
     indra = await db.products.find_one({"slug": "indramala"}, {"_id": 0, "variants": 1})
     sample_variant_doc = await db.products.find_one({"show_variants": True, "variants.0.image_urls.1": {"$exists": True}}, {"_id": 0, "slug": 1})
     sample_eyebrow_doc = await db.products.find_one({"variants.0.eyebrow": {"$exists": True, "$ne": ""}}, {"_id": 0, "slug": 1})
-    sample_label_doc = await db.products.find_one({"slug": "21-mukhi", "variants.0.title": "21 #1", "variants.0.button_label": "21 #1", "variants.0.short_content": {"$regex": "^21 #1"}}, {"_id": 0, "slug": 1})
+    sample_label_doc = await db.products.find_one({"slug": "21-mukhi", "variants.0.title": "21 Mukhi Rudraksha, The Bead of Bhagwan Kuber", "variants.0.button_label": "21 #1", "variants.0.eyebrow": "THE RAREST OF 21 MUKHI"}, {"_id": 0, "slug": 1})
     products_need_refresh = (
         count == 0
         or not settings
