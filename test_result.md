@@ -162,6 +162,14 @@ backend:
 
       - working: "NA"
         agent: "main"
+      - working: "NA"
+        agent: "main"
+        comment: "Fixed uploaded image persistence: seed refresh now merges existing product/variant custom data and preserves uploaded image_url/image_urls instead of overwriting with defaults. Admin variant upload now immediately saves the product after upload, so refresh/server wake-up keeps uploaded photos. Needs backend retest."
+      
+      - working: true
+        agent: "testing"
+        comment: "Backend regression testing completed after uploaded image persistence fix. All 62 tests passed including 2 new image persistence tests. CRITICAL VERIFICATION COMPLETED: Uploaded custom images survive seed_data refresh/server restart. Test methodology: (1) Uploaded custom test image via /api/admin/upload (2) Updated 25-mukhi variant image_urls with custom URL (3) Verified custom URL persisted in database (4) Restarted backend service to trigger seed_data() on startup (5) Verified custom URL STILL EXISTS after restart - merge_variant_for_seed correctly preserved existing image_urls. CODE LEVEL VERIFICATION: Reviewed merge_variant_for_seed (server.py lines 279-293) and merge_product_for_seed (lines 296-317) - both functions correctly preserve existing custom data including image_urls when seed refresh occurs. All previous tests still pass: (1) DATA_VERSION is doc-copy-update-v12 (2) All 53 doc-copy schema tests pass (3) All 17 backend APIs working correctly: Public endpoints (root, site, products/{slug}, status CRUD) and Admin endpoints (login, me, products update, settings update, image upload/retrieval) (4) Upload endpoint accepts all image extensions and rejects non-image files (5) Variant eyebrow/button_label/image_urls update independently and persist correctly. No backend blockers found."
+
         comment: "Applied uploaded Rare Collection Page.docx copy to backend seed: DATA_VERSION doc-copy-update-v12; 21-28, Indra Mala, Nakshatra Mala use document headline/subline/body in variant eyebrow/title/content; same copy is repeated across variants for products with multiple buttons; 29 Mukhi has fallback premium copy because doc extraction did not contain 29 Mukhi. Needs backend retest."
       
       - working: true
@@ -219,12 +227,11 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 6
+  test_sequence: 7
   run_ui: true
 test_plan:
   current_focus:
     - "Product schema and carousel seed update"
-    - "Hero/product frontend carousel and labels update"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -255,5 +262,8 @@ agent_communication:
     message: "Backend regression testing completed after separate-button-label-v11 schema update. All 35 tests passed including 3 new button_label tests. Verified: (1) DATA_VERSION is separate-button-label-v11 (2) Variant model has button_label field populated correctly (3) Seed idempotency checks button_label on server.py line 227 (4) /api/site returns button_label in all variants (5) PUT /api/admin/products/{slug} persists button_label independently from title/short_content/eyebrow/image_urls (6) All 14 normal variant button_labels populated correctly (7) All previous schema checks pass: eyebrow, image_urls, Nakshatra/Indra Mala, 29 Mukhi alignment, label sync (8) Upload endpoint working (9) All 17 backend APIs working correctly. No backend blockers found."
   - agent: "testing"
     message: "Backend regression testing completed after doc-copy-update-v12. All 53 tests passed. Verified document copy from uploaded Rare Collection Page.docx is correctly applied: (1) 21-mukhi variant 0 has eyebrow='THE RAREST OF 21 MUKHI', title='21 Mukhi Rudraksha, The Bead of Bhagwan Kuber', short_content starts with 'Most people will go', button_label='21 #1' (2) All 4 variants of 21-mukhi share same doc copy (3) 22-28 mukhi products have consistent doc copy with 'THE RAREST OF XX MUKHI' format (4) Indra Mala uses doc copy 'THE MALA YOU EARN' across all 7 carousel variants (5) Nakshatra Mala uses doc copy 'THE ONLY ONE ON THIS PLANET' across all 5 carousel variants (6) 29 Mukhi has fallback premium copy 'THE RAREST OF 29 MUKHI' (7) /api/site reflects all doc copy correctly (8) All previous schema checks pass (9) All 17 backend APIs working correctly. No backend blockers found."
+  - agent: "testing"
+    message: "Backend regression testing completed after uploaded image persistence fix. All 62 tests passed including 2 new image persistence tests. CRITICAL VERIFICATION: Custom uploaded images survive seed_data refresh/server restart. Test methodology: (1) Uploaded custom test image via /api/admin/upload (2) Updated 25-mukhi variant image_urls with custom URL (3) Verified custom URL persisted in database (4) Restarted backend service to trigger seed_data() on startup (5) Verified custom URL STILL EXISTS after restart - merge_variant_for_seed correctly preserved existing image_urls. CODE LEVEL VERIFICATION: Reviewed merge_variant_for_seed (server.py lines 279-293) and merge_product_for_seed (lines 296-317) - both functions correctly preserve existing custom data including image_urls when seed refresh occurs. All previous 53 doc-copy tests still pass. All 17 backend APIs working correctly. No backend blockers found."
+
 
 

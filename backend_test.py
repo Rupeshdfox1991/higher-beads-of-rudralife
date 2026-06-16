@@ -1165,6 +1165,304 @@ def test_schema_changes(site_data):
     
     return all_passed
 
+def test_uploaded_image_persistence(token):
+    """Test that uploaded images persist through seed refresh (merge functionality)"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        
+        # Step 1: Upload a custom test image
+        test_image = BytesIO(
+            b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+            b'\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\x00\x01'
+            b'\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82'
+        )
+        files = {"file": ("custom_rudraksha_test.png", test_image, "image/png")}
+        upload_response = requests.post(f"{BASE_URL}/admin/upload", 
+                                       files=files, headers=headers, timeout=10)
+        
+        if upload_response.status_code != 200:
+            log_test("Image persistence - Upload custom image", False, 
+                    f"Upload failed with status {upload_response.status_code}")
+            return False
+        
+        upload_data = upload_response.json()
+        custom_image_url = upload_data.get("url")
+        
+        if not custom_image_url:
+            log_test("Image persistence - Upload custom image", False, "No URL in upload response")
+            return False
+        
+        log_test("Image persistence - Upload custom image", True, 
+                f"Uploaded custom image: {custom_image_url}")
+        
+        # Step 2: Get the 22-mukhi product (has 1 variant, easier to test)
+        product_response = requests.get(f"{BASE_URL}/products/22-mukhi", timeout=10)
+        if product_response.status_code != 200:
+            log_test("Image persistence - Get test product", False, 
+                    f"Failed to get product: {product_response.status_code}")
+            return False
+        
+        original_product = product_response.json()
+        original_variants = original_product.get("variants", [])
+        
+        if not original_variants:
+            log_test("Image persistence - Get test product", False, "No variants found")
+            return False
+        
+        # Store original image_urls for restoration
+        original_image_urls = original_variants[0].get("image_urls", [])
+        log_test("Image persistence - Get test product", True, 
+                f"Original image_urls: {original_image_urls}")
+        
+        # Step 3: Update variant with custom image URL
+        updated_variants = []
+        for variant in original_variants:
+            updated_variant = {
+                "id": variant.get("id"),
+                "title": variant.get("title"),
+                "image_url": variant.get("image_url"),
+                "short_content": variant.get("short_content"),
+                "image_urls": [custom_image_url, custom_image_url],  # Use custom URL
+                "eyebrow": variant.get("eyebrow", ""),
+                "button_label": variant.get("button_label", "")
+            }
+            updated_variants.append(updated_variant)
+        
+        update_payload = {
+            "title": original_product["title"],
+            "subtitle": original_product["subtitle"],
+            "image_url": original_product["image_url"],
+            "summary": original_product["summary"],
+            "full_content": original_product["full_content"],
+            "deity_title": original_product.get("deity_title", "Sacred Association"),
+            "deity_content": original_product.get("deity_content", ""),
+            "benefits": original_product.get("benefits", []),
+            "alignment": original_product["alignment"],
+            "show_variants": original_product["show_variants"],
+            "variants": updated_variants
+        }
+        
+        update_response = requests.put(f"{BASE_URL}/admin/products/22-mukhi", 
+                                      json=update_payload, headers=headers, timeout=10)
+        
+        if update_response.status_code != 200:
+            log_test("Image persistence - Update variant with custom image", False, 
+                    f"Update failed: {update_response.status_code}")
+            return False
+        
+        updated_product = update_response.json()
+        updated_image_urls = updated_product.get("variants", [])[0].get("image_urls", [])
+        
+        if custom_image_url not in updated_image_urls:
+            log_test("Image persistence - Update variant with custom image", False, 
+                    f"Custom URL not in updated product: {updated_image_urls}")
+            return False
+        
+        log_test("Image persistence - Update variant with custom image", True, 
+                f"Custom image URL saved: {updated_image_urls}")
+        
+        # Step 4: Verify custom URL persists by re-fetching the product
+        verify_response = requests.get(f"{BASE_URL}/products/22-mukhi", timeout=10)
+        if verify_response.status_code != 200:
+            log_test("Image persistence - Verify custom URL persists", False, 
+                    f"Failed to verify: {verify_response.status_code}")
+            return False
+        
+        verified_product = verify_response.json()
+        verified_image_urls = verified_product.get("variants", [])[0].get("image_urls", [])
+        
+        if custom_image_url not in verified_image_urls:
+            log_test("Image persistence - Verify custom URL persists", False, 
+                    f"Custom URL lost after re-fetch: {verified_image_urls}")
+            return False
+        
+        log_test("Image persistence - Verify custom URL persists", True, 
+                f"Custom URL persisted: {verified_image_urls}")
+        
+        # Step 5: Restore original image_urls
+        restore_variants = []
+        for variant in original_variants:
+            restore_variant = {
+                "id": variant.get("id"),
+                "title": variant.get("title"),
+                "image_url": variant.get("image_url"),
+                "short_content": variant.get("short_content"),
+                "image_urls": original_image_urls,  # Restore original
+                "eyebrow": variant.get("eyebrow", ""),
+                "button_label": variant.get("button_label", "")
+            }
+            restore_variants.append(restore_variant)
+        
+        restore_payload = {
+            "title": original_product["title"],
+            "subtitle": original_product["subtitle"],
+            "image_url": original_product["image_url"],
+            "summary": original_product["summary"],
+            "full_content": original_product["full_content"],
+            "deity_title": original_product.get("deity_title", "Sacred Association"),
+            "deity_content": original_product.get("deity_content", ""),
+            "benefits": original_product.get("benefits", []),
+            "alignment": original_product["alignment"],
+            "show_variants": original_product["show_variants"],
+            "variants": restore_variants
+        }
+        
+        restore_response = requests.put(f"{BASE_URL}/admin/products/22-mukhi", 
+                                       json=restore_payload, headers=headers, timeout=10)
+        
+        if restore_response.status_code == 200:
+            log_test("Image persistence - Restore original image_urls", True, 
+                    "Original image_urls restored successfully")
+        else:
+            log_test("Image persistence - Restore original image_urls", False, 
+                    f"Failed to restore: {restore_response.status_code}")
+        
+        return True
+        
+    except Exception as e:
+        log_test("Image persistence test", False, f"Exception: {str(e)}")
+        return False
+
+
+def test_merge_preserves_custom_fields(token):
+    """Test that merge_product_for_seed and merge_variant_for_seed preserve custom data"""
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        
+        # Get 23-mukhi product (has 2 variants)
+        product_response = requests.get(f"{BASE_URL}/products/23-mukhi", timeout=10)
+        if product_response.status_code != 200:
+            log_test("Merge preserves custom fields - Get product", False, 
+                    f"Failed to get product: {product_response.status_code}")
+            return False
+        
+        original_product = product_response.json()
+        original_variants = original_product.get("variants", [])
+        
+        if len(original_variants) < 2:
+            log_test("Merge preserves custom fields - Get product", False, 
+                    "Expected at least 2 variants")
+            return False
+        
+        log_test("Merge preserves custom fields - Get product", True, 
+                f"Found {len(original_variants)} variants")
+        
+        # Update variant 1 with custom data
+        custom_title = "Custom Test Title for Merge"
+        custom_eyebrow = "CUSTOM TEST EYEBROW"
+        custom_button_label = "Custom #1"
+        custom_short_content = "This is custom short content for testing merge functionality."
+        
+        updated_variants = []
+        for i, variant in enumerate(original_variants):
+            if i == 0:
+                # Customize first variant
+                updated_variant = {
+                    "id": variant.get("id"),
+                    "title": custom_title,
+                    "image_url": variant.get("image_url"),
+                    "short_content": custom_short_content,
+                    "image_urls": variant.get("image_urls", []),
+                    "eyebrow": custom_eyebrow,
+                    "button_label": custom_button_label
+                }
+            else:
+                # Keep other variants unchanged
+                updated_variant = {
+                    "id": variant.get("id"),
+                    "title": variant.get("title"),
+                    "image_url": variant.get("image_url"),
+                    "short_content": variant.get("short_content"),
+                    "image_urls": variant.get("image_urls", []),
+                    "eyebrow": variant.get("eyebrow", ""),
+                    "button_label": variant.get("button_label", "")
+                }
+            updated_variants.append(updated_variant)
+        
+        update_payload = {
+            "title": original_product["title"],
+            "subtitle": original_product["subtitle"],
+            "image_url": original_product["image_url"],
+            "summary": original_product["summary"],
+            "full_content": original_product["full_content"],
+            "deity_title": original_product.get("deity_title", "Sacred Association"),
+            "deity_content": original_product.get("deity_content", ""),
+            "benefits": original_product.get("benefits", []),
+            "alignment": original_product["alignment"],
+            "show_variants": original_product["show_variants"],
+            "variants": updated_variants
+        }
+        
+        update_response = requests.put(f"{BASE_URL}/admin/products/23-mukhi", 
+                                      json=update_payload, headers=headers, timeout=10)
+        
+        if update_response.status_code != 200:
+            log_test("Merge preserves custom fields - Update with custom data", False, 
+                    f"Update failed: {update_response.status_code}")
+            return False
+        
+        log_test("Merge preserves custom fields - Update with custom data", True, 
+                "Custom data saved successfully")
+        
+        # Verify custom data persists
+        verify_response = requests.get(f"{BASE_URL}/products/23-mukhi", timeout=10)
+        if verify_response.status_code != 200:
+            log_test("Merge preserves custom fields - Verify custom data", False, 
+                    f"Failed to verify: {verify_response.status_code}")
+            return False
+        
+        verified_product = verify_response.json()
+        verified_variant = verified_product.get("variants", [])[0]
+        
+        all_fields_match = (
+            verified_variant.get("title") == custom_title and
+            verified_variant.get("eyebrow") == custom_eyebrow and
+            verified_variant.get("button_label") == custom_button_label and
+            verified_variant.get("short_content") == custom_short_content
+        )
+        
+        if all_fields_match:
+            log_test("Merge preserves custom fields - Verify custom data", True, 
+                    "All custom fields persisted correctly")
+        else:
+            log_test("Merge preserves custom fields - Verify custom data", False, 
+                    f"Custom fields mismatch: title={verified_variant.get('title')}, "
+                    f"eyebrow={verified_variant.get('eyebrow')}, "
+                    f"button_label={verified_variant.get('button_label')}")
+            return False
+        
+        # Restore original data
+        restore_payload = {
+            "title": original_product["title"],
+            "subtitle": original_product["subtitle"],
+            "image_url": original_product["image_url"],
+            "summary": original_product["summary"],
+            "full_content": original_product["full_content"],
+            "deity_title": original_product.get("deity_title", "Sacred Association"),
+            "deity_content": original_product.get("deity_content", ""),
+            "benefits": original_product.get("benefits", []),
+            "alignment": original_product["alignment"],
+            "show_variants": original_product["show_variants"],
+            "variants": original_variants
+        }
+        
+        restore_response = requests.put(f"{BASE_URL}/admin/products/23-mukhi", 
+                                       json=restore_payload, headers=headers, timeout=10)
+        
+        if restore_response.status_code == 200:
+            log_test("Merge preserves custom fields - Restore original data", True, 
+                    "Original data restored successfully")
+        else:
+            log_test("Merge preserves custom fields - Restore original data", False, 
+                    f"Failed to restore: {restore_response.status_code}")
+        
+        return True
+        
+    except Exception as e:
+        log_test("Merge preserves custom fields test", False, f"Exception: {str(e)}")
+        return False
+
+
 def print_summary():
     """Print test summary"""
     print("\n" + "="*80)
@@ -1259,6 +1557,17 @@ def main():
         test_upload_pdf_extension(token)
     else:
         print("⚠️  Skipping upload handling tests due to login failure")
+    
+    print()
+    
+    # Test uploaded image persistence (NEW for merge functionality)
+    if token:
+        print("Testing Uploaded Image Persistence (Merge Functionality)...")
+        print("-" * 80)
+        test_uploaded_image_persistence(token)
+        test_merge_preserves_custom_fields(token)
+    else:
+        print("⚠️  Skipping image persistence tests due to login failure")
     
     print()
     

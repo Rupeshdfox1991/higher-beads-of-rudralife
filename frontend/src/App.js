@@ -352,6 +352,26 @@ const AdminPage = () => {
     updateSelected("variants", variants);
   };
 
+  const persistProduct = async (productToSave, successMessage) => {
+    const payload = {
+      title: productToSave.title,
+      subtitle: productToSave.subtitle,
+      image_url: productToSave.image_url,
+      summary: productToSave.summary,
+      full_content: productToSave.full_content,
+      deity_title: productToSave.deity_title || "Sacred Association",
+      deity_content: productToSave.deity_content || "",
+      benefits: productToSave.benefits || [],
+      alignment: productToSave.alignment,
+      show_variants: productToSave.show_variants,
+      variants: productToSave.variants || [],
+    };
+    await axios.put(`${API}/admin/products/${productToSave.slug}`, payload, { headers });
+    setMessage(successMessage || `${productToSave.title} saved successfully.`);
+    await mutate();
+    setSelectedSlug(productToSave.slug);
+  };
+
   const selectedProduct = site?.products?.find((item) => item.slug === selectedSlug) || site?.products?.[0];
 
   const login = async (event) => {
@@ -364,6 +384,23 @@ const AdminPage = () => {
       setMessage("Login failed. Please check email and password.");
     }
   };
+
+  const saveVariantImageUrl = async (variantIndex, imageIndex, value) => {
+    const variant = selectedProduct.variants?.[variantIndex] || emptyVariant();
+    const imageUrls = [...(variant.image_urls?.length ? variant.image_urls : [variant.image_url || "", ""] )];
+    while (imageUrls.length <= imageIndex) imageUrls.push("");
+    imageUrls[imageIndex] = value;
+    const nextVariant = { ...variant, image_urls: imageUrls, image_url: imageUrls[0] || variant.image_url || "" };
+    const variants = [...(selectedProduct.variants || [])];
+    variants[variantIndex] = nextVariant;
+    const updatedProduct = { ...selectedProduct, variants };
+    mutate((current) => ({
+      ...current,
+      products: current.products.map((item) => item.slug === selectedProduct.slug ? updatedProduct : item),
+    }), false);
+    await persistProduct(updatedProduct, `Image ${imageIndex + 1} uploaded and saved.`);
+  };
+
 
   const updateSelected = (field, value) => {
     mutate((current) => ({
@@ -384,23 +421,7 @@ const AdminPage = () => {
 
   const saveProduct = async () => {
     try {
-      const payload = {
-        title: selectedProduct.title,
-        subtitle: selectedProduct.subtitle,
-        image_url: selectedProduct.image_url,
-        summary: selectedProduct.summary,
-        full_content: selectedProduct.full_content,
-        deity_title: selectedProduct.deity_title || "Sacred Association",
-        deity_content: selectedProduct.deity_content || "",
-        benefits: selectedProduct.benefits || [],
-        alignment: selectedProduct.alignment,
-        show_variants: selectedProduct.show_variants,
-        variants: selectedProduct.variants || [],
-      };
-      await axios.put(`${API}/admin/products/${selectedProduct.slug}`, payload, { headers });
-      setMessage(`${selectedProduct.title} saved successfully.`);
-      await mutate();
-      setSelectedSlug(selectedProduct.slug);
+      await persistProduct(selectedProduct, `${selectedProduct.title} saved successfully.`);
     } catch (error) {
       setMessage("Save failed. Please login as admin first.");
     }
@@ -531,7 +552,7 @@ const AdminPage = () => {
                             <div className="variant-slot-title">Image {imageIndex + 1}</div>
                             {slotUrl ? <img className="variant-slot-preview" src={slotUrl} alt={`${variant.title || "Variant"} image ${imageIndex + 1}`} data-testid={`variant-preview-${index}-${imageIndex}`} /> : <div className="variant-slot-empty" data-testid={`variant-empty-${index}-${imageIndex}`}>Image {imageIndex + 1} Preview</div>}
                             <input data-testid={`variant-image-input-${index}-${imageIndex}`} placeholder={`Image ${imageIndex + 1} URL`} value={slotUrl} onChange={(e) => updateVariantImageUrl(index, imageIndex, e.target.value)} />
-                            <label className="mini-upload" data-testid={`variant-upload-label-${index}-${imageIndex}`}><Upload size={15} /> Upload Image {imageIndex + 1}<input data-testid={`variant-upload-input-${index}-${imageIndex}`} type="file" accept="image/*,.heic,.heif,.avif,.webp,.tif,.tiff,.svg" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateVariantImageUrl(index, imageIndex, url))} /></label>
+                            <label className="mini-upload" data-testid={`variant-upload-label-${index}-${imageIndex}`}><Upload size={15} /> Upload Image {imageIndex + 1}<input data-testid={`variant-upload-input-${index}-${imageIndex}`} type="file" accept="image/*,.heic,.heif,.avif,.webp,.tif,.tiff,.svg" onChange={(e) => uploadImage(e.target.files?.[0], (url) => saveVariantImageUrl(index, imageIndex, url))} /></label>
                           </div>
                         );
                       })}

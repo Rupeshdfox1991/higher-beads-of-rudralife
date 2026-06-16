@@ -274,6 +274,48 @@ def create_products() -> List[Product]:
     return products
 
 
+
+
+def merge_variant_for_seed(existing: Optional[dict], default: Variant) -> dict:
+    merged = default.model_dump()
+    if not existing:
+        return merged
+    for field in ["id", "title", "image_url", "short_content", "eyebrow", "button_label"]:
+        value = existing.get(field)
+        if value not in (None, "", []):
+            merged[field] = value
+    existing_images = existing.get("image_urls") or []
+    if existing_images:
+        merged["image_urls"] = existing_images
+    elif existing.get("image_url"):
+        fallback_images = default.image_urls or [default.image_url]
+        merged["image_urls"] = [existing["image_url"], *fallback_images[1:]]
+    return merged
+
+
+def merge_product_for_seed(existing: Optional[dict], default: Product) -> dict:
+    merged = default.model_dump()
+    if not existing:
+        return merged
+    preserve_fields = [
+        "id", "title", "subtitle", "image_url", "summary", "full_content", "deity_title", "deity_content",
+        "benefits", "alignment", "show_variants", "created_at", "updated_at"
+    ]
+    for field in preserve_fields:
+        value = existing.get(field)
+        if value not in (None, "", []):
+            merged[field] = value
+    existing_variants = existing.get("variants") or []
+    default_variants = default.variants or []
+    variant_count = max(len(existing_variants), len(default_variants))
+    merged_variants = []
+    for index in range(variant_count):
+        existing_variant = existing_variants[index] if index < len(existing_variants) else None
+        default_variant = default_variants[index] if index < len(default_variants) else Variant(title="New Option", image_url=merged.get("image_url", ""), short_content="", image_urls=[])
+        merged_variants.append(merge_variant_for_seed(existing_variant, default_variant))
+    merged["variants"] = merged_variants
+    return merged
+
 async def seed_data():
     admin = await db.admins.find_one({"email": DEFAULT_ADMIN_EMAIL}, {"_id": 0})
     if not admin:
@@ -298,7 +340,9 @@ async def seed_data():
     )
     if products_need_refresh:
         for product in create_products():
-            await db.products.update_one({"slug": product.slug}, {"$set": product.model_dump()}, upsert=True)
+            existing_product = await db.products.find_one({"slug": product.slug}, {"_id": 0})
+            seed_doc = merge_product_for_seed(existing_product, product)
+            await db.products.update_one({"slug": product.slug}, {"$set": seed_doc}, upsert=True)
 
     if not settings:
         settings_doc = SiteSettings().model_dump()
