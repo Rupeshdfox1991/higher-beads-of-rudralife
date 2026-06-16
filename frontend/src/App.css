@@ -263,7 +263,7 @@ html { scroll-behavior: smooth; }
     transition: transform .25s ease, box-shadow .25s ease;
 }
 
-.product-image-frame:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 28px 72px rgba(74,48,34,.19); }
+.product-image-frame:hover { box-shadow: 0 28px 72px rgba(74,48,34,.19); }
 
 .product-image-frame img {
     width: 100%;
@@ -272,7 +272,9 @@ html { scroll-behavior: smooth; }
     object-position: center;
     border-radius: 18px;
     display: block;
-    animation: imageSoftFade .55s ease both;
+    opacity: 1;
+    transition: opacity .18s ease;
+    will-change: auto;
 }
 
 .product-image-frame.compact {
@@ -457,7 +459,8 @@ html { scroll-behavior: smooth; }
     height: 100%;
     object-fit: cover;
     border-radius: 18px;
-    animation: optionFlash .55s ease both;
+    display: block;
+    transition: opacity .18s ease;
 }
 
 .carousel-arrow {
@@ -807,7 +810,7 @@ html { scroll-behavior: smooth; }
     border-radius: 999px;
     background: #f1ddb0;
     color: #3b2415 !important;
-@keyframes imageSoftFade { from { opacity: .2; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }
+@keyframes imageSoftFade { from { opacity: .55; } to { opacity: 1; } }
 
     cursor: pointer;
     font-weight: 800 !important;
@@ -825,7 +828,7 @@ html { scroll-behavior: smooth; }
 @keyframes goldPulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes optionFlash { from { opacity: .25; filter: brightness(1.28); transform: translateY(8px) scale(.985); } to { opacity: 1; filter: brightness(1); transform: translateY(0) scale(1); } }
+@keyframes optionFlash { from { opacity: .55; } to { opacity: 1; } }
 
 /* Latest premium/mobile refinements */
 .hero { min-height: 100vh; min-height: 100svh; height: 100vh; height: 100svh; display: block; }

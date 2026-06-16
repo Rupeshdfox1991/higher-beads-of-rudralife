@@ -55,13 +55,13 @@ const ProductImage = ({ src, images = [], alt, testId, compact = false }) => {
   const slides = useMemo(() => (images?.length ? images : [src]).filter(Boolean), [images, src]);
   const [slideIndex, setSlideIndex] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setSlideIndex((current) => (slides.length > 1 ? (current + 1) % slides.length : 0)), 2600);
+    const timer = setInterval(() => setSlideIndex((current) => (slides.length > 1 ? (current + 1) % slides.length : 0)), 3000);
     return () => clearInterval(timer);
   }, [slides.length]);
   const activeSrc = slides[slideIndex % Math.max(slides.length, 1)] || src;
   return (
     <div className={`product-image-frame ${compact ? "compact" : ""}`} data-testid={`${testId}-frame`}>
-      <img key={activeSrc} src={activeSrc} alt={alt} data-testid={testId} />
+      <img src={activeSrc} alt={alt} data-testid={testId} loading="lazy" decoding="async" />
     </div>
   );
 };
@@ -169,17 +169,17 @@ const IndraCarousel = ({ product, compact = false }) => {
   const slides = product.variants?.length ? product.variants : [{ title: product.title, image_url: product.image_url, short_content: product.summary, image_urls: [product.image_url] }];
   const [slideIndex, setSlideIndex] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setSlideIndex((current) => (current + 1) % slides.length), 2400);
+    const timer = setInterval(() => setSlideIndex((current) => (current + 1) % slides.length), 3000);
     return () => clearInterval(timer);
   }, [slides.length]);
   const go = (direction) => setSlideIndex((current) => (current + direction + slides.length) % slides.length);
-  const slide = slides[slideIndex];
+  const slide = slides[slideIndex % Math.max(slides.length, 1)];
   const slideImage = getVariantImages(slide)[0] || slide.image_url;
   return (
     <div className={`indra-carousel ${compact ? "compact-carousel" : ""}`} data-testid="indra-carousel">
-      <button className="carousel-arrow left" data-testid="indra-carousel-prev" onClick={() => go(-1)}><ChevronLeft size={24} /></button>
-      <img key={`${slide.title}-${slideImage}`} src={slideImage} alt={slide.title} data-testid="indra-carousel-image" />
-      <button className="carousel-arrow right" data-testid="indra-carousel-next" onClick={() => go(1)}><ChevronRight size={24} /></button>
+      <button className="carousel-arrow left" data-testid="indra-carousel-prev" onClick={() => go(-1)} aria-label="Previous image"><ChevronLeft size={24} /></button>
+      <img src={slideImage} alt={slide.title} data-testid="indra-carousel-image" loading="lazy" decoding="async" />
+      <button className="carousel-arrow right" data-testid="indra-carousel-next" onClick={() => go(1)} aria-label="Next image"><ChevronRight size={24} /></button>
       <div className="carousel-caption" data-testid="indra-carousel-caption">{slide.title}</div>
     </div>
   );
