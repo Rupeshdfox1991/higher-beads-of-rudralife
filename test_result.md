@@ -205,6 +205,10 @@ frontend:
         comment: "Frontend updated for requested UI behavior: hero text spacing only, collection title two-line split, product title numbers styled larger, variant buttons now use mukhi # labels, normal variant images auto-scroll between two image slots, Nakshatra Mala uses See More/detail carousel, and admin editor exposes two upload/URL slots per variant. Needs validation."
       - working: "NA"
         agent: "main"
+        comment: "Frontend admin variant image upload now calls saveVariantImageUrl: after Upload Image 1/2 returns a URL, the full product is immediately saved via admin API so refreshing the admin/page does not lose the uploaded image even if the user does not manually click Save Product."
+
+      - working: "NA"
+        agent: "main"
         comment: "Fixed latest user feedback: Nakshatra Mala admin variant editor now appears like Indra Mala, normal product cards force two-image carousel fallback even for single variants, product description text reduced/line-height tightened for 9-line content readability, and admin label clarifies two-photo option carousel uploads."
 
       - working: "NA"
