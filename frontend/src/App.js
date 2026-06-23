@@ -58,10 +58,16 @@ const ProductImage = ({ src, images = [], alt, testId, compact = false }) => {
     const timer = setInterval(() => setSlideIndex((current) => (slides.length > 1 ? (current + 1) % slides.length : 0)), 3000);
     return () => clearInterval(timer);
   }, [slides.length]);
+  useEffect(() => {
+    slides.slice(0, 2).forEach((imageUrl) => {
+      const image = new Image();
+      image.src = imageUrl;
+    });
+  }, [slides]);
   const activeSrc = slides[slideIndex % Math.max(slides.length, 1)] || src;
   return (
     <div className={`product-image-frame ${compact ? "compact" : ""}`} data-testid={`${testId}-frame`}>
-      <img src={activeSrc} alt={alt} data-testid={testId} loading="lazy" decoding="async" />
+      <img src={activeSrc} alt={alt} data-testid={testId} loading={compact ? "lazy" : "eager"} decoding="async" fetchPriority={compact ? "low" : "high"} />
     </div>
   );
 };
@@ -106,14 +112,13 @@ const Header = ({ settings }) => (
   </header>
 );
 
-const Hero = ({ settings, onInquiry }) => (
+const Hero = ({ settings }) => (
   <section className="hero" data-testid="hero-section">
-    <img src={settings?.banner_url} alt="Rudralife Higher Mukhi Rare Collection" data-testid="hero-banner-image" />
+    <img src={settings?.banner_url} alt="Rudralife Higher Mukhi Rare Collection" data-testid="hero-banner-image" fetchPriority="high" decoding="async" />
     <div className="hero-overlay" data-testid="hero-content">
-      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={16} /> Rudralife Sacred Collection</div>
-      <h1 data-testid="hero-title"><span>Higher Mukhi of</span><span>Rudralife</span><span>Rare Collection</span></h1>
-      <p data-testid="hero-subtitle">From 21 Mukhi to 29 Mukhi — premium, guided sacred beads.</p>
-      <button className="hero-button" data-testid="hero-inquiry-button" onClick={onInquiry}>Inquiry Now <ArrowRight size={16} /></button>
+      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={16} /> {settings?.hero_kicker || "Rudralife Sacred Collection"}</div>
+      <h1 data-testid="hero-title"><span>{settings?.hero_title_line_1 || "Higher Mukhi of"}</span><span>{settings?.hero_title_line_2 || "Rudralife"}</span><span>{settings?.hero_title_line_3 || "Rare Collection"}</span></h1>
+      <p data-testid="hero-subtitle">{settings?.hero_subtitle || "From 21 Mukhi to 29 Mukhi — premium, guided sacred beads."}</p>
     </div>
   </section>
 );
@@ -139,6 +144,13 @@ const ProductSection = ({ product, index, settings }) => {
       <div className={`product-row ${!imageFirst ? "reverse" : ""} ${isMala ? "indra-row" : ""}`} data-testid={`product-row-${product.slug}`}>
         <div className="option-visual-shell" key={`${product.slug}-${activeIndex}-image`} data-testid={`option-visual-${product.slug}`}>
           {isMala ? <IndraCarousel product={product} compact /> : <ProductImage src={displayImage} images={displayImages} alt={displayTitle} testId={`product-image-${product.slug}`} />}
+          {!isMala && (
+            <div className="variant-info-row" data-testid={`variant-info-row-${product.slug}`}>
+              <div className="specs-box" data-testid={`variant-specs-${product.slug}`}>{activeOption?.specs_text || "Height: — | Dia: — | MM: —"}</div>
+              {activeOption?.sold_out && <div className="soldout-box" data-testid={`variant-soldout-${product.slug}`}>SOLD OUT</div>}
+            </div>
+          )}
+
         </div>
         <div className="product-copy option-copy-shell" key={`${product.slug}-${activeIndex}-copy`} data-testid={`product-content-${product.slug}`}>
           <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>{displayEyebrow}</p>
@@ -302,7 +314,7 @@ const Home = () => {
   return (
     <div className="page" data-testid="landing-page">
       <Header settings={site.settings} />
-      <Hero settings={site.settings} onInquiry={() => setInquiryProduct({ title: "Higher Mukhi Rare Collection" })} />
+      <Hero settings={site.settings} />
       <main id="collection" className="collection" data-testid="collection-main">
         <div className="intro" data-testid="collection-intro">
           <p className="eyebrow" data-testid="collection-eyebrow">Sacred • Premium • Rare</p>
@@ -320,7 +332,7 @@ const Home = () => {
   );
 };
 
-const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", button_label: "", image_url: "", image_urls: ["", ""], short_content: "", eyebrow: "" });
+const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", button_label: "", image_url: "", image_urls: ["", ""], short_content: "", eyebrow: "", specs_text: "Height: — | Dia: — | MM: —", sold_out: false });
 
 const toAbsoluteUrl = (url) => url?.startsWith("/api/") ? `${BACKEND_URL}${url}` : url;
 
@@ -501,7 +513,7 @@ const AdminPage = () => {
         <section className="editor-card" data-testid="settings-editor-card">
           <h2 data-testid="settings-title">Common Settings</h2>
           {[
-            ["banner_url", "Banner Image URL"], ["logo_url", "Logo Image URL"], ["whatsapp_number", "WhatsApp Number"], ["footer_address", "Footer Address"], ["footer_timing", "Office Timing"], ["telephone", "Telephone"], ["email", "Email"], ["website", "Website"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"], ["youtube", "YouTube"], ["instagram", "Instagram"],
+            ["banner_url", "Banner Image URL"], ["logo_url", "Logo Image URL"], ["hero_kicker", "Hero Small Top Text"], ["hero_title_line_1", "Hero Title Line 1"], ["hero_title_line_2", "Hero Title Line 2"], ["hero_title_line_3", "Hero Title Line 3"], ["hero_subtitle", "Hero Subtitle"], ["whatsapp_number", "WhatsApp Number"], ["footer_address", "Footer Address"], ["footer_timing", "Office Timing"], ["telephone", "Telephone"], ["email", "Email"], ["website", "Website"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"], ["youtube", "YouTube"], ["instagram", "Instagram"],
           ].map(([field, label]) => (
             <label key={field} data-testid={`settings-label-${field}`}>{label}
               <input data-testid={`settings-input-${field}`} value={site.settings?.[field] || ""} onChange={(e) => mutate((current) => ({ ...current, settings: { ...current.settings, [field]: e.target.value } }), false)} />
@@ -559,6 +571,8 @@ const AdminPage = () => {
                     </div>
                     <button className="remove-option" data-testid={`variant-remove-button-${index}`} onClick={() => removeVariant(index)}>Remove Option</button>
                     <textarea data-testid={`variant-content-input-${index}`} placeholder="Variant paragraph/content shown under this title" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
+                    <input data-testid={`variant-specs-input-${index}`} placeholder="Height: 40mm | Dia: 32mm | Bead: 21 Mukhi" value={variant.specs_text || ""} onChange={(e) => updateVariant(index, "specs_text", e.target.value)} />
+                    <label className="soldout-toggle" data-testid={`variant-soldout-label-${index}`}><input data-testid={`variant-soldout-input-${index}`} type="checkbox" checked={Boolean(variant.sold_out)} onChange={(e) => updateVariant(index, "sold_out", e.target.checked)} /> Sold Out tag</label>
                   </div>
                 ))}
               </div>

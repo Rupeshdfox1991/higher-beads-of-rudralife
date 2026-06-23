@@ -38,7 +38,7 @@ DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 BANNER_URL = "https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "doc-copy-update-v12"
+DATA_VERSION = "specs-soldout-hero-v13"
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
@@ -130,6 +130,8 @@ class Variant(BaseModel):
     image_urls: List[str] = Field(default_factory=list)
     eyebrow: str = ""
     button_label: str = ""
+    specs_text: str = "Height: — | Dia: — | MM: —"
+    sold_out: bool = False
 
 
 def option_label(index: int) -> str:
@@ -177,6 +179,11 @@ class SiteSettings(BaseModel):
     banner_url: str = BANNER_URL
     logo_url: str = LOGO_URL
     whatsapp_number: str = WHATSAPP_NUMBER
+    hero_kicker: str = "Rudralife Sacred Collection"
+    hero_title_line_1: str = "Higher Mukhi of"
+    hero_title_line_2: str = "Rudralife"
+    hero_title_line_3: str = "Rare Collection"
+    hero_subtitle: str = "From 21 Mukhi to 29 Mukhi — premium, guided sacred beads."
     footer_address: str = "Rudralife, Mumbai, Maharashtra, India"
     footer_timing: str = "Monday to Saturday: 10:00 AM to 6:00 PM"
     telephone: str = "+91 72088 19922"
@@ -280,10 +287,12 @@ def merge_variant_for_seed(existing: Optional[dict], default: Variant) -> dict:
     merged = default.model_dump()
     if not existing:
         return merged
-    for field in ["id", "title", "image_url", "short_content", "eyebrow", "button_label"]:
+    for field in ["id", "title", "image_url", "short_content", "eyebrow", "button_label", "specs_text"]:
         value = existing.get(field)
         if value not in (None, "", []):
             merged[field] = value
+    if existing.get("sold_out") is not None:
+        merged["sold_out"] = bool(existing.get("sold_out"))
     existing_images = existing.get("image_urls") or []
     if existing_images:
         merged["image_urls"] = existing_images

@@ -280,6 +280,12 @@ html { scroll-behavior: smooth; }
 .product-image-frame.compact {
     aspect-ratio: 1.15 / .78;
     border-radius: 18px;
+.variant-info-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 15px 0 6px; }
+.specs-box, .soldout-box { border-radius: 18px; padding: 13px 18px; font-weight: 900; letter-spacing: .02em; box-shadow: 0 12px 28px rgba(158,42,43,.16); }
+.specs-box { flex: 1 1 260px; color: #fff; background: linear-gradient(135deg, #8f1f20, #ba4b36 52%, #7c1819); border: 1px solid rgba(255,226,142,.38); }
+.soldout-box { flex: 0 0 auto; color: #fff7d7; background: linear-gradient(135deg, #261813, #7c1819); border: 1px solid rgba(212,175,55,.55); }
+.soldout-toggle { display: flex; gap: 10px; align-items: center; font-weight: 900; color: var(--rudra-red); }
+
     padding: 8px;
 }
 
@@ -935,5 +941,5 @@ html { scroll-behavior: smooth; }
     .variant-grid, .variant-edit-row { grid-template-columns: 1fr; }
     .product-section { padding-block: 42px; }
     .thank-card { padding: 30px 20px; }
-    .floating-whatsapp { right: 14px; bottom: 14px; padding: 13px 15px; }
+    .floating-whatsapp { right: 14px; bottom: 14px; padding: 13px 15px; display: inline-flex; z-index: 9999; }
 }
