@@ -51,6 +51,14 @@ const ProductTitle = ({ product }) => {
   return <><span className="title-number">{match[1]}</span>{match[2]}</>;
 };
 
+const StyledTextTitle = ({ text }) => {
+  const parts = String(text || "").split(/(\b\d{1,2}\b)/g);
+  return <>{parts.map((part, index) => /^\d{1,2}$/.test(part) ? <span key={`${part}-${index}`} className="inline-title-number">{part}</span> : part)}</>;
+};
+
+const renderPointLines = (value = "") => value.split("\n").map((line) => line.trim()).filter(Boolean);
+
+
 const ProductImage = ({ src, images = [], alt, testId, compact = false }) => {
   const slides = useMemo(() => (images?.length ? images : [src]).filter(Boolean), [images, src]);
   const [slideIndex, setSlideIndex] = useState(0);
@@ -133,6 +141,7 @@ const ProductSection = ({ product, index, settings }) => {
   const displayImage = displayImages[0] || activeOption?.image_url || product.image_url;
   const displayTitle = activeOption ? activeOption.title : product.subtitle;
   const displaySummary = activeOption?.short_content || product.summary;
+  const displayPoints = activeOption?.bullet_points?.length ? activeOption.bullet_points : renderPointLines(displaySummary);
   const displayEyebrow = activeOption?.eyebrow || `Rare Collection ${String(isMala ? index + 1 : activeIndex + 1).padStart(2, "0")}`;
   const productNumber = getProductNumber(product);
   const switchOption = (optionIndex) => {
@@ -154,8 +163,14 @@ const ProductSection = ({ product, index, settings }) => {
         </div>
         <div className="product-copy option-copy-shell" key={`${product.slug}-${activeIndex}-copy`} data-testid={`product-content-${product.slug}`}>
           <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>{displayEyebrow}</p>
-          <h3 data-testid={`product-subtitle-${product.slug}`}>{displayTitle}</h3>
-          <p data-testid={`product-summary-${product.slug}`}>{displaySummary}</p>
+          <h3 data-testid={`product-subtitle-${product.slug}`}><StyledTextTitle text={displayTitle} /></h3>
+          {activeOption?.content_mode === "points" ? (
+            <ul className="variant-points" data-testid={`product-points-${product.slug}`}>
+              {displayPoints.map((point, pointIndex) => <li key={`${point}-${pointIndex}`}>{point}</li>)}
+            </ul>
+          ) : (
+            <p data-testid={`product-summary-${product.slug}`}>{displaySummary}</p>
+          )}
           {isMala ? (
             <Link className="see-more" data-testid={`see-more-button-${product.slug}`} to={`/collection/${product.slug}`}>
               <span className="gold-line" /> See More <ArrowRight size={18} />
@@ -317,9 +332,9 @@ const Home = () => {
       <Hero settings={site.settings} />
       <main id="collection" className="collection" data-testid="collection-main">
         <div className="intro" data-testid="collection-intro">
-          <p className="eyebrow" data-testid="collection-eyebrow">Sacred • Premium • Rare</p>
-          <h2 data-testid="collection-title"><span>Higher Mukhi of Rudralife</span><span>Rare Collection</span></h2>
-          <p data-testid="collection-description">Each product opens into a dedicated detail page with a complete description, sacred association, benefits, inner product options and inquiry guidance.</p>
+          <p className="eyebrow" data-testid="collection-eyebrow">{site.settings?.collection_eyebrow || "Sacred • Premium • Rare"}</p>
+          <h2 data-testid="collection-title"><span>{site.settings?.collection_title_line_1 || "Higher Mukhi of Rudralife"}</span><span>{site.settings?.collection_title_line_2 || "Rare Collection"}</span></h2>
+          <p data-testid="collection-description">{site.settings?.collection_intro || "Each product opens into a dedicated detail page with a complete description, sacred association, benefits, inner product options and inquiry guidance."}</p>
         </div>
         {site.products.map((product, index) => (
           <ProductSection key={product.slug} product={product} index={index} settings={site.settings} />
@@ -332,7 +347,7 @@ const Home = () => {
   );
 };
 
-const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", button_label: "", image_url: "", image_urls: ["", ""], short_content: "", eyebrow: "", specs_text: "Height: — | Dia: — | MM: —", sold_out: false });
+const emptyVariant = () => ({ id: crypto.randomUUID(), title: "", button_label: "", image_url: "", image_urls: ["", ""], short_content: "", eyebrow: "", specs_text: "Height: — | Dia: — | MM: —", sold_out: false, content_mode: "paragraph", bullet_points: [] });
 
 const toAbsoluteUrl = (url) => url?.startsWith("/api/") ? `${BACKEND_URL}${url}` : url;
 
@@ -513,7 +528,7 @@ const AdminPage = () => {
         <section className="editor-card" data-testid="settings-editor-card">
           <h2 data-testid="settings-title">Common Settings</h2>
           {[
-            ["banner_url", "Banner Image URL"], ["logo_url", "Logo Image URL"], ["hero_kicker", "Hero Small Top Text"], ["hero_title_line_1", "Hero Title Line 1"], ["hero_title_line_2", "Hero Title Line 2"], ["hero_title_line_3", "Hero Title Line 3"], ["hero_subtitle", "Hero Subtitle"], ["whatsapp_number", "WhatsApp Number"], ["footer_address", "Footer Address"], ["footer_timing", "Office Timing"], ["telephone", "Telephone"], ["email", "Email"], ["website", "Website"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"], ["youtube", "YouTube"], ["instagram", "Instagram"],
+            ["banner_url", "Banner Image URL"], ["logo_url", "Logo Image URL"], ["hero_kicker", "Hero Small Top Text"], ["hero_title_line_1", "Hero Title Line 1"], ["hero_title_line_2", "Hero Title Line 2"], ["hero_title_line_3", "Hero Title Line 3"], ["hero_subtitle", "Hero Subtitle"], ["collection_eyebrow", "Collection Small Top Text"], ["collection_title_line_1", "Collection Title Line 1"], ["collection_title_line_2", "Collection Title Line 2"], ["collection_intro", "Collection Intro Text"], ["whatsapp_number", "WhatsApp Number"], ["footer_address", "Footer Address"], ["footer_timing", "Office Timing"], ["telephone", "Telephone"], ["email", "Email"], ["website", "Website"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"], ["youtube", "YouTube"], ["instagram", "Instagram"],
           ].map(([field, label]) => (
             <label key={field} data-testid={`settings-label-${field}`}>{label}
               <input data-testid={`settings-input-${field}`} value={site.settings?.[field] || ""} onChange={(e) => mutate((current) => ({ ...current, settings: { ...current.settings, [field]: e.target.value } }), false)} />
@@ -570,7 +585,12 @@ const AdminPage = () => {
                       })}
                     </div>
                     <button className="remove-option" data-testid={`variant-remove-button-${index}`} onClick={() => removeVariant(index)}>Remove Option</button>
-                    <textarea data-testid={`variant-content-input-${index}`} placeholder="Variant paragraph/content shown under this title" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
+                    <textarea data-testid={`variant-content-input-${index}`} placeholder="Paragraph text OR paste one point per line" value={variant.short_content} onChange={(e) => updateVariant(index, "short_content", e.target.value)} />
+                    <select data-testid={`variant-content-mode-select-${index}`} value={variant.content_mode || "paragraph"} onChange={(e) => updateVariant(index, "content_mode", e.target.value)}>
+                      <option value="paragraph">Paragraph</option>
+                      <option value="points">Points / Bullets</option>
+                    </select>
+                    {variant.content_mode === "points" && <textarea data-testid={`variant-bullet-points-input-${index}`} placeholder="One bullet point per line" value={(variant.bullet_points?.length ? variant.bullet_points : renderPointLines(variant.short_content)).join("\n")} onChange={(e) => updateVariant(index, "bullet_points", renderPointLines(e.target.value))} />}
                     <input data-testid={`variant-specs-input-${index}`} placeholder="Height: 40mm | Dia: 32mm | Bead: 21 Mukhi" value={variant.specs_text || ""} onChange={(e) => updateVariant(index, "specs_text", e.target.value)} />
                     <label className="soldout-toggle" data-testid={`variant-soldout-label-${index}`}><input data-testid={`variant-soldout-input-${index}`} type="checkbox" checked={Boolean(variant.sold_out)} onChange={(e) => updateVariant(index, "sold_out", e.target.checked)} /> Sold Out tag</label>
                   </div>
