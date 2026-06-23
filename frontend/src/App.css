@@ -307,9 +307,9 @@ html { scroll-behavior: smooth; }
     font-variant-numeric: lining-nums;
 }
 
-.variant-points { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; color: #111; font-size: clamp(1rem, 1.35vw, 1.22rem); line-height: 1.7; }
-.variant-points li { position: relative; padding-left: 26px; }
-.variant-points li::before { content: ''; position: absolute; left: 0; top: .68em; width: 9px; height: 9px; border-radius: 50%; background: #111; box-shadow: 0 0 0 2px rgba(158,42,43,.08); }
+.variant-points { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: #111; font-size: clamp(.94rem, 1.18vw, 1.08rem); line-height: 1.22; }
+.variant-points li { position: relative; padding-left: 24px; margin: 0; }
+.variant-points li::before { content: ''; position: absolute; left: 0; top: .42em; width: 8px; height: 8px; border-radius: 50%; background: #111; box-shadow: 0 0 0 2px rgba(158,42,43,.08); }
 
 
 .option-buttons {
