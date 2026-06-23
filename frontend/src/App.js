@@ -155,7 +155,7 @@ const ProductSection = ({ product, index, settings }) => {
           {isMala ? <IndraCarousel product={product} compact /> : <ProductImage src={displayImage} images={displayImages} alt={displayTitle} testId={`product-image-${product.slug}`} />}
           {!isMala && (
             <div className="variant-info-row" data-testid={`variant-info-row-${product.slug}`}>
-              <div className="specs-box" data-testid={`variant-specs-${product.slug}`}>{activeOption?.specs_text || "Height: — | Dia: — | MM: —"}</div>
+              <div className="specs-box" data-testid={`variant-specs-${product.slug}`}>• {activeOption?.specs_text || "Size: — / Weight: —"}</div>
               {activeOption?.sold_out && <div className="soldout-box" data-testid={`variant-soldout-${product.slug}`}>SOLD OUT</div>}
             </div>
           )}
