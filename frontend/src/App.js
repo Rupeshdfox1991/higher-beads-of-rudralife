@@ -191,7 +191,8 @@ const ProductSection = ({ product, index, settings }) => {
   const imageFirst = product.alignment === "image-left";
   const [activeIndex, setActiveIndex] = useState(0);
   const isMala = isMalaProduct(product);
-  const activeOption = !isMala && product.variants?.length ? product.variants[activeIndex] : null;
+  const primaryMalaOption = isMala ? product.variants?.[0] : null;
+  const activeOption = !isMala && product.variants?.length ? product.variants[activeIndex] : primaryMalaOption;
   const variantImages = getVariantImages(activeOption);
   const displayImages = variantImages.length > 1 ? variantImages : [...variantImages, product.image_url].filter(Boolean);
   const displayImage = displayImages[0] || activeOption?.image_url || product.image_url;
