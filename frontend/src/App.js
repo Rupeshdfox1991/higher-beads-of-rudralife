@@ -59,20 +59,26 @@ const StyledTextTitle = ({ text }) => {
 const cleanVisualTags = (text = "") => String(text || "").replace(/\[(?:\/?)(?:red|gold|bold|mark)\]/gi, "");
 
 const renderRichText = (text = "") => {
-  const nodes = [];
-  const pattern = /\[red\]([\s\S]*?)\[\/red\]|\[gold\]([\s\S]*?)\[\/gold\]|\[bold\]([\s\S]*?)\[\/bold\]|\[mark\]([\s\S]*?)\[\/mark\]/gi;
-  let lastIndex = 0;
-  let match;
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index));
-    if (match[1]) nodes.push(<span className="text-red" key={`r-${match.index}`}>{renderRichText(match[1])}</span>);
-    if (match[2]) nodes.push(<span className="text-gold" key={`g-${match.index}`}>{renderRichText(match[2])}</span>);
-    if (match[3]) nodes.push(<strong key={`b-${match.index}`}>{renderRichText(match[3])}</strong>);
-    if (match[4]) nodes.push(<mark key={`m-${match.index}`}>{renderRichText(match[4])}</mark>);
-    lastIndex = pattern.lastIndex;
-  }
-  if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
-  return nodes;
+  const parts = String(text || "").split(/(\n+)/);
+  return parts.map((part, partIndex) => {
+    if (/^\n+$/.test(part)) {
+      return Array.from({ length: part.length }).map((_, breakIndex) => <br key={`br-${partIndex}-${breakIndex}`} />);
+    }
+    const nodes = [];
+    const pattern = /\[red\]([\s\S]*?)\[\/red\]|\[gold\]([\s\S]*?)\[\/gold\]|\[bold\]([\s\S]*?)\[\/bold\]|\[mark\]([\s\S]*?)\[\/mark\]/gi;
+    let lastIndex = 0;
+    let match;
+    while ((match = pattern.exec(part)) !== null) {
+      if (match.index > lastIndex) nodes.push(part.slice(lastIndex, match.index));
+      if (match[1]) nodes.push(<span className="text-red" key={`r-${partIndex}-${match.index}`}>{renderRichText(match[1])}</span>);
+      if (match[2]) nodes.push(<span className="text-gold" key={`g-${partIndex}-${match.index}`}>{renderRichText(match[2])}</span>);
+      if (match[3]) nodes.push(<strong key={`b-${partIndex}-${match.index}`}>{renderRichText(match[3])}</strong>);
+      if (match[4]) nodes.push(<mark key={`m-${partIndex}-${match.index}`}>{renderRichText(match[4])}</mark>);
+      lastIndex = pattern.lastIndex;
+    }
+    if (lastIndex < part.length) nodes.push(part.slice(lastIndex));
+    return <Fragment key={`txt-${partIndex}`}>{nodes}</Fragment>;
+  });
 };
 
 const renderPointLines = (value = "") => value.split("\n").map((line) => line.trim()).filter(Boolean);
