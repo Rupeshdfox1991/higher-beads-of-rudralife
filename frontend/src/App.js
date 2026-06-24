@@ -219,7 +219,7 @@ const ProductSection = ({ product, index, settings }) => {
 
         </div>
         <div className="product-copy option-copy-shell" key={`${product.slug}-${activeIndex}-copy`} data-testid={`product-content-${product.slug}`}>
-          <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>{displayEyebrow}</p>
+          {!isMala && <p className="eyebrow" data-testid={`product-eyebrow-${product.slug}`}>{displayEyebrow}</p>}
           <h3 data-testid={`product-subtitle-${product.slug}`}><StyledTextTitle text={displayTitle} /></h3>
           {activeOption?.content_mode === "points" ? (
             <ul className="variant-points" data-testid={`product-points-${product.slug}`}>
