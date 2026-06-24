@@ -296,18 +296,18 @@ const ProductDetailPage = () => {
         <div className="detail-grid detail-main-grid" data-testid={`detail-grid-${product.slug}`}>
           {isMalaProduct(product) ? <IndraCarousel product={product} /> : <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />}
           <div className="detail-copy" data-testid={`detail-content-${product.slug}`}>
-            <p className="eyebrow" data-testid={`detail-certified-${product.slug}`}>{product.detail_badge || "Lab-Certified • Expert Guided • Rare Selection"}</p>
+            <p className="eyebrow" data-testid={`detail-certified-${product.slug}`}>{renderRichText(product.detail_badge || "Lab-Certified • Expert Guided • Rare Selection")}</p>
             <h2 data-testid={`detail-heading-${product.slug}`}>About {product.title}</h2>
             <p data-testid={`detail-full-content-${product.slug}`}>{renderRichText(product.full_content)}</p>
             <div className="deity-card" data-testid={`detail-deity-card-${product.slug}`}>
-              <h3 data-testid={`detail-deity-title-${product.slug}`}>{product.deity_title || "Sacred Association"}</h3>
-              <p data-testid={`detail-deity-content-${product.slug}`}>{product.deity_content}</p>
+              <h3 data-testid={`detail-deity-title-${product.slug}`}>{renderRichText(product.deity_title || "Sacred Association")}</h3>
+              <p data-testid={`detail-deity-content-${product.slug}`}>{renderRichText(product.deity_content)}</p>
             </div>
             {product.benefits?.length > 0 && (
               <div className="benefits-card" data-testid={`detail-benefits-card-${product.slug}`}>
                 <h3 data-testid={`detail-benefits-title-${product.slug}`}>Key Benefits</h3>
                 <ul data-testid={`detail-benefits-list-${product.slug}`}>
-                  {product.benefits.map((benefit, index) => <li key={benefit} data-testid={`detail-benefit-${product.slug}-${index}`}>{benefit}</li>)}
+                  {product.benefits.map((benefit, index) => <li key={benefit} data-testid={`detail-benefit-${product.slug}-${index}`}>{renderRichText(benefit)}</li>)}
                 </ul>
               </div>
             )}
