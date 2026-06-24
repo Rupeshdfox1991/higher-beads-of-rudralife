@@ -56,10 +56,14 @@ const StyledTextTitle = ({ text }) => {
   return <>{parts.map((part, index) => /^\d{1,2}$/.test(part) ? <span key={`${part}-${index}`} className="inline-title-number">{part}</span> : part)}</>;
 };
 
-const cleanVisualTags = (text = "") => String(text || "").replace(/\[(?:\/?)(?:red|gold|bold|mark)\]/gi, "");
+const normalizeRichTextTags = (text = "") => String(text || "")
+  .replace(/(^|\s)(red|gold|bold|mark)\]/gi, "$1[$2]")
+  .replace(/(^|\s)\/(red|gold|bold|mark)\]/gi, "$1[/$2]");
+
+const cleanVisualTags = (text = "") => normalizeRichTextTags(text).replace(/\[(?:\/?)(?:red|gold|bold|mark)\]/gi, "");
 
 const renderRichText = (text = "") => {
-  const parts = String(text || "").split(/(\n+)/);
+  const parts = normalizeRichTextTags(text).split(/(\n+)/);
   return parts.map((part, partIndex) => {
     if (/^\n+$/.test(part)) {
       return Array.from({ length: part.length }).map((_, breakIndex) => <br key={`br-${partIndex}-${breakIndex}`} />);
