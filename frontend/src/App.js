@@ -58,15 +58,15 @@ const StyledTextTitle = ({ text }) => {
 
 const renderRichText = (text = "") => {
   const nodes = [];
-  const pattern = /\[red\](.*?)\[\/red\]|\[gold\](.*?)\[\/gold\]|\[bold\](.*?)\[\/bold\]|\[mark\](.*?)\[\/mark\]/g;
+  const pattern = /\[red\]([\s\S]*?)\[\/red\]|\[gold\]([\s\S]*?)\[\/gold\]|\[bold\]([\s\S]*?)\[\/bold\]|\[mark\]([\s\S]*?)\[\/mark\]/gi;
   let lastIndex = 0;
   let match;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index));
-    if (match[1]) nodes.push(<span className="text-red" key={`r-${match.index}`}>{match[1]}</span>);
-    if (match[2]) nodes.push(<span className="text-gold" key={`g-${match.index}`}>{match[2]}</span>);
-    if (match[3]) nodes.push(<strong key={`b-${match.index}`}>{match[3]}</strong>);
-    if (match[4]) nodes.push(<mark key={`m-${match.index}`}>{match[4]}</mark>);
+    if (match[1]) nodes.push(<span className="text-red" key={`r-${match.index}`}>{renderRichText(match[1])}</span>);
+    if (match[2]) nodes.push(<span className="text-gold" key={`g-${match.index}`}>{renderRichText(match[2])}</span>);
+    if (match[3]) nodes.push(<strong key={`b-${match.index}`}>{renderRichText(match[3])}</strong>);
+    if (match[4]) nodes.push(<mark key={`m-${match.index}`}>{renderRichText(match[4])}</mark>);
     lastIndex = pattern.lastIndex;
   }
   if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
