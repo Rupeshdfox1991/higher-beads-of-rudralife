@@ -145,7 +145,7 @@ html { scroll-behavior: smooth; }
     text-shadow: 0 12px 28px rgba(0,0,0,.35);
 }
 
-.hero h1 span { display: block; }
+.hero h1 > span { display: block; }
 
 .hero p {
     max-width: 690px;
@@ -200,7 +200,7 @@ html { scroll-behavior: smooth; }
     line-height: .95;
 }
 
-.intro h2 span { display: block; }
+.intro h2 > span { display: block; }
 
 .intro p, .product-copy p, .detail-copy p, .thank-card p {
     color: #111;
@@ -318,9 +318,9 @@ html { scroll-behavior: smooth; }
 
 .product-image-frame.compact img { border-radius: 12px; }
 
-.text-red { color: #b21f25; font-weight: 700; }
-.text-gold { color: var(--rudra-gold); font-weight: 700; }
-mark { background: rgba(212,175,55,.22); color: inherit; padding: 0 .12em; border-radius: .18em; }
+.text-red { color: #b21f25; font-weight: inherit; display: inline; }
+.text-gold { color: var(--rudra-gold); font-weight: inherit; display: inline; }
+mark { background: rgba(212,175,55,.22); color: inherit; padding: 0 .12em; border-radius: .18em; display: inline; }
 .format-help { padding: 10px 12px; border-radius: 10px; background: #fff7df; color: #5c311f; font-weight: 800; font-size: .9rem; line-height: 1.5; }
 
 .product-copy h3 {

@@ -56,6 +56,8 @@ const StyledTextTitle = ({ text }) => {
   return <>{parts.map((part, index) => /^\d{1,2}$/.test(part) ? <span key={`${part}-${index}`} className="inline-title-number">{part}</span> : part)}</>;
 };
 
+const cleanVisualTags = (text = "") => String(text || "").replace(/\[(?:\/?)(?:red|gold|bold|mark)\]/gi, "");
+
 const renderRichText = (text = "") => {
   const nodes = [];
   const pattern = /\[red\]([\s\S]*?)\[\/red\]|\[gold\]([\s\S]*?)\[\/gold\]|\[bold\]([\s\S]*?)\[\/bold\]|\[mark\]([\s\S]*?)\[\/mark\]/gi;
