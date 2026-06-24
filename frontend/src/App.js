@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
@@ -76,6 +76,31 @@ const renderRichText = (text = "") => {
 const renderPointLines = (value = "") => value.split("\n").map((line) => line.trim()).filter(Boolean);
 
 
+const RichTextInput = ({ value, onChange, testId, multiline = false }) => {
+  const ref = useRef(null);
+  const wrap = (tag) => {
+    const element = ref.current;
+    const start = element?.selectionStart ?? value.length;
+    const end = element?.selectionEnd ?? value.length;
+    const selected = value.slice(start, end) || "text";
+    const next = `${value.slice(0, start)}[${tag}]${selected}[/${tag}]${value.slice(end)}`;
+    onChange(next);
+    setTimeout(() => element?.focus(), 0);
+  };
+  const inputProps = { ref, value, onChange: (event) => onChange(event.target.value), "data-testid": testId };
+  return (
+    <div className="rich-input" data-testid={`${testId}-rich-wrapper`}>
+      <div className="format-toolbar">
+        <button type="button" onClick={() => wrap("red")}>Red</button>
+        <button type="button" onClick={() => wrap("gold")}>Gold</button>
+        <button type="button" onClick={() => wrap("bold")}>Bold</button>
+        <button type="button" onClick={() => wrap("mark")}>Highlight</button>
+      </div>
+      {multiline ? <textarea {...inputProps} /> : <input {...inputProps} />}
+    </div>
+  );
+};
+
 const ProductImage = ({ src, images = [], alt, testId, compact = false }) => {
   const slides = useMemo(() => (images?.length ? images : [src]).filter(Boolean), [images, src]);
   const [slideIndex, setSlideIndex] = useState(0);
@@ -141,9 +166,9 @@ const Hero = ({ settings }) => (
   <section className="hero" data-testid="hero-section">
     <img src={settings?.banner_url} alt="Rudralife Higher Mukhi Rare Collection" data-testid="hero-banner-image" fetchPriority="high" decoding="async" />
     <div className="hero-overlay" data-testid="hero-content">
-      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={16} /> {settings?.hero_kicker || "Rudralife Sacred Collection"}</div>
-      <h1 data-testid="hero-title"><span>{settings?.hero_title_line_1 || "Higher Mukhi of"}</span><span>{settings?.hero_title_line_2 || "Rudralife"}</span><span>{settings?.hero_title_line_3 || "Rare Collection"}</span></h1>
-      <p data-testid="hero-subtitle">{settings?.hero_subtitle || "From 21 Mukhi to 29 Mukhi — premium, guided sacred beads."}</p>
+      <div className="hero-kicker" data-testid="hero-kicker"><Sparkles size={16} /> {renderRichText(settings?.hero_kicker || "Rudralife Sacred Collection")}</div>
+      <h1 data-testid="hero-title"><span>{renderRichText(settings?.hero_title_line_1 || "Higher Mukhi of")}</span><span>{renderRichText(settings?.hero_title_line_2 || "Rudralife")}</span><span>{renderRichText(settings?.hero_title_line_3 || "Rare Collection")}</span></h1>
+      <p data-testid="hero-subtitle">{renderRichText(settings?.hero_subtitle || "From 21 Mukhi to 29 Mukhi — premium, guided sacred beads.")}</p>
     </div>
   </section>
 );
@@ -354,9 +379,9 @@ const Home = () => {
       <Hero settings={site.settings} />
       <main id="collection" className="collection" data-testid="collection-main">
         <div className="intro" data-testid="collection-intro">
-          <p className="eyebrow" data-testid="collection-eyebrow">{site.settings?.collection_eyebrow || "Sacred • Premium • Rare"}</p>
-          <h2 data-testid="collection-title"><span>{site.settings?.collection_title_line_1 || "Higher Mukhi of Rudralife"}</span><span>{site.settings?.collection_title_line_2 || "Rare Collection"}</span></h2>
-          <p data-testid="collection-description">{site.settings?.collection_intro || "Each product opens into a dedicated detail page with a complete description, sacred association, benefits, inner product options and inquiry guidance."}</p>
+          <p className="eyebrow" data-testid="collection-eyebrow">{renderRichText(site.settings?.collection_eyebrow || "Sacred • Premium • Rare")}</p>
+          <h2 data-testid="collection-title"><span>{renderRichText(site.settings?.collection_title_line_1 || "Higher Mukhi of Rudralife")}</span><span>{renderRichText(site.settings?.collection_title_line_2 || "Rare Collection")}</span></h2>
+          <p data-testid="collection-description">{renderRichText(site.settings?.collection_intro || "Each product opens into a dedicated detail page with a complete description, sacred association, benefits, inner product options and inquiry guidance.")}</p>
         </div>
         {site.products.map((product, index) => (
           <ProductSection key={product.slug} product={product} index={index} settings={site.settings} />
