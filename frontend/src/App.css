@@ -318,6 +318,11 @@ html { scroll-behavior: smooth; }
 
 .product-image-frame.compact img { border-radius: 12px; }
 
+.text-red { color: #b21f25; font-weight: 700; }
+.text-gold { color: var(--rudra-gold); font-weight: 700; }
+mark { background: rgba(212,175,55,.22); color: inherit; padding: 0 .12em; border-radius: .18em; }
+.format-help { padding: 10px 12px; border-radius: 10px; background: #fff7df; color: #5c311f; font-weight: 800; font-size: .9rem; line-height: 1.5; }
+
 .product-copy h3 {
     color: var(--rudra-red);
     font-size: clamp(1.42rem, 2.45vw, 2.18rem);
@@ -506,7 +511,8 @@ html { scroll-behavior: smooth; }
     object-fit: cover;
     border-radius: 18px;
     display: block;
-    transition: opacity .18s ease;
+    transition: opacity .12s linear;
+    transform: translateZ(0);
 }
 
 .carousel-arrow {

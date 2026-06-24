@@ -38,7 +38,7 @@ DEFAULT_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 BANNER_URL = "https://customer-assets.emergentagent.com/job_page-regenerate/artifacts/7vnc1j0f_image.png"
 LOGO_URL = "https://customer-assets.emergentagent.com/job_d50558cc-e916-4444-8a43-a379319ae40a/artifacts/xcfm0pge_New%20Rudralife%20final%20logo%20with%20tagline%20%28White%29.png"
 WHATSAPP_NUMBER = "917208819922"
-DATA_VERSION = "content-mode-intro-v14"
+DATA_VERSION = "detail-badge-highlight-v15"
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
@@ -153,6 +153,7 @@ class Product(BaseModel):
     full_content: str
     deity_title: str = "Sacred Association"
     deity_content: str = "This rare Rudraksha is presented with traditional reverence and expert-led guidance."
+    detail_badge: str = "Lab-Certified • Expert Guided • Rare Selection"
     benefits: List[str] = Field(default_factory=list)
     alignment: Literal["image-left", "image-right"] = "image-left"
     show_variants: bool = True
@@ -169,6 +170,7 @@ class ProductUpdate(BaseModel):
     full_content: str
     deity_title: str = "Sacred Association"
     deity_content: str = ""
+    detail_badge: str = "Lab-Certified • Expert Guided • Rare Selection"
     benefits: List[str] = Field(default_factory=list)
     alignment: Literal["image-left", "image-right"]
     show_variants: bool = True
@@ -316,7 +318,7 @@ def merge_product_for_seed(existing: Optional[dict], default: Product) -> dict:
         return merged
     preserve_fields = [
         "id", "title", "subtitle", "image_url", "summary", "full_content", "deity_title", "deity_content",
-        "benefits", "alignment", "show_variants", "created_at", "updated_at"
+        "benefits", "alignment", "show_variants", "created_at", "updated_at", "detail_badge"
     ]
     for field in preserve_fields:
         value = existing.get(field)

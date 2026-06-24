@@ -56,6 +56,23 @@ const StyledTextTitle = ({ text }) => {
   return <>{parts.map((part, index) => /^\d{1,2}$/.test(part) ? <span key={`${part}-${index}`} className="inline-title-number">{part}</span> : part)}</>;
 };
 
+const renderRichText = (text = "") => {
+  const nodes = [];
+  const pattern = /\[red\](.*?)\[\/red\]|\[gold\](.*?)\[\/gold\]|\[bold\](.*?)\[\/bold\]|\[mark\](.*?)\[\/mark\]/g;
+  let lastIndex = 0;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index));
+    if (match[1]) nodes.push(<span className="text-red" key={`r-${match.index}`}>{match[1]}</span>);
+    if (match[2]) nodes.push(<span className="text-gold" key={`g-${match.index}`}>{match[2]}</span>);
+    if (match[3]) nodes.push(<strong key={`b-${match.index}`}>{match[3]}</strong>);
+    if (match[4]) nodes.push(<mark key={`m-${match.index}`}>{match[4]}</mark>);
+    lastIndex = pattern.lastIndex;
+  }
+  if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
+  return nodes;
+};
+
 const renderPointLines = (value = "") => value.split("\n").map((line) => line.trim()).filter(Boolean);
 
 
@@ -166,10 +183,10 @@ const ProductSection = ({ product, index, settings }) => {
           <h3 data-testid={`product-subtitle-${product.slug}`}><StyledTextTitle text={displayTitle} /></h3>
           {activeOption?.content_mode === "points" ? (
             <ul className="variant-points" data-testid={`product-points-${product.slug}`}>
-              {displayPoints.map((point, pointIndex) => <li key={`${point}-${pointIndex}`}>{point}</li>)}
+              {displayPoints.map((point, pointIndex) => <li key={`${point}-${pointIndex}`}>{renderRichText(point)}</li>)}
             </ul>
           ) : (
-            <p data-testid={`product-summary-${product.slug}`}>{displaySummary}</p>
+            <p data-testid={`product-summary-${product.slug}`}>{renderRichText(displaySummary)}</p>
           )}
           {isMala ? (
             <Link className="see-more" data-testid={`see-more-button-${product.slug}`} to={`/collection/${product.slug}`}>
@@ -194,20 +211,25 @@ const ProductSection = ({ product, index, settings }) => {
 
 const IndraCarousel = ({ product, compact = false }) => {
   const slides = product.variants?.length ? product.variants : [{ title: product.title, image_url: product.image_url, short_content: product.summary, image_urls: [product.image_url] }];
+  const slideImages = slides.map((slide) => getVariantImages(slide)[0] || slide.image_url).filter(Boolean);
   const [slideIndex, setSlideIndex] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setSlideIndex((current) => (current + 1) % slides.length), 3000);
+    const timer = setInterval(() => setSlideIndex((current) => (current + 1) % Math.max(slideImages.length, 1)), 3000);
     return () => clearInterval(timer);
-  }, [slides.length]);
-  const go = (direction) => setSlideIndex((current) => (current + direction + slides.length) % slides.length);
-  const slide = slides[slideIndex % Math.max(slides.length, 1)];
-  const slideImage = getVariantImages(slide)[0] || slide.image_url;
+  }, [slideImages.length]);
+  const go = (direction, event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    setSlideIndex((current) => (current + direction + Math.max(slideImages.length, 1)) % Math.max(slideImages.length, 1));
+  };
+  const activeImage = slideImages[slideIndex % Math.max(slideImages.length, 1)] || product.image_url;
+  const activeTitle = slides[slideIndex % Math.max(slides.length, 1)]?.title || product.title;
   return (
     <div className={`indra-carousel ${compact ? "compact-carousel" : ""}`} data-testid="indra-carousel">
-      <button className="carousel-arrow left" data-testid="indra-carousel-prev" onClick={() => go(-1)} aria-label="Previous image"><ChevronLeft size={24} /></button>
-      <img src={slideImage} alt={slide.title} data-testid="indra-carousel-image" loading="lazy" decoding="async" />
-      <button className="carousel-arrow right" data-testid="indra-carousel-next" onClick={() => go(1)} aria-label="Next image"><ChevronRight size={24} /></button>
-      <div className="carousel-caption" data-testid="indra-carousel-caption">{slide.title}</div>
+      <button type="button" className="carousel-arrow left" data-testid="indra-carousel-prev" onClick={(event) => go(-1, event)} aria-label="Previous image"><ChevronLeft size={24} /></button>
+      <img src={activeImage} alt={activeTitle} data-testid="indra-carousel-image" loading="lazy" decoding="async" />
+      <button type="button" className="carousel-arrow right" data-testid="indra-carousel-next" onClick={(event) => go(1, event)} aria-label="Next image"><ChevronRight size={24} /></button>
+      <div className="carousel-caption" data-testid="indra-carousel-caption">{activeTitle}</div>
     </div>
   );
 };
@@ -247,9 +269,9 @@ const ProductDetailPage = () => {
         <div className="detail-grid detail-main-grid" data-testid={`detail-grid-${product.slug}`}>
           {isMalaProduct(product) ? <IndraCarousel product={product} /> : <ProductImage src={product.image_url} alt={`${product.title} detail`} testId={`detail-image-${product.slug}`} />}
           <div className="detail-copy" data-testid={`detail-content-${product.slug}`}>
-            <p className="eyebrow" data-testid={`detail-certified-${product.slug}`}>Lab-Certified • Expert Guided • Rare Selection</p>
+            <p className="eyebrow" data-testid={`detail-certified-${product.slug}`}>{product.detail_badge || "Lab-Certified • Expert Guided • Rare Selection"}</p>
             <h2 data-testid={`detail-heading-${product.slug}`}>About {product.title}</h2>
-            <p data-testid={`detail-full-content-${product.slug}`}>{product.full_content}</p>
+            <p data-testid={`detail-full-content-${product.slug}`}>{renderRichText(product.full_content)}</p>
             <div className="deity-card" data-testid={`detail-deity-card-${product.slug}`}>
               <h3 data-testid={`detail-deity-title-${product.slug}`}>{product.deity_title || "Sacred Association"}</h3>
               <p data-testid={`detail-deity-content-${product.slug}`}>{product.deity_content}</p>
@@ -388,6 +410,7 @@ const AdminPage = () => {
       full_content: productToSave.full_content,
       deity_title: productToSave.deity_title || "Sacred Association",
       deity_content: productToSave.deity_content || "",
+      detail_badge: productToSave.detail_badge || "Lab-Certified • Expert Guided • Rare Selection",
       benefits: productToSave.benefits || [],
       alignment: productToSave.alignment,
       show_variants: productToSave.show_variants,
@@ -546,9 +569,12 @@ const AdminPage = () => {
             <label data-testid="product-subtitle-label">Subtitle / Red Line<input data-testid="product-subtitle-input" value={selectedProduct.subtitle} onChange={(e) => updateSelected("subtitle", e.target.value)} /></label>
             <label data-testid="product-image-label">Image URL<input data-testid="product-image-input" value={selectedProduct.image_url} onChange={(e) => updateSelected("image_url", e.target.value)} /></label>
             <label data-testid="product-image-upload-label">Upload Main Image<input data-testid="product-image-upload-input" type="file" accept="image/*,.heic,.heif,.avif,.webp,.tif,.tiff,.svg" onChange={(e) => uploadImage(e.target.files?.[0], (url) => updateSelected("image_url", url))} /></label>
+            <div className="format-help" data-testid="format-help">Color/highlight codes: [red]red text[/red], [gold]gold text[/gold], [bold]bold text[/bold], [mark]highlight[/mark]. Copy-paste friendly.</div>
+
             <label data-testid="product-summary-label">Short Content<textarea data-testid="product-summary-input" value={selectedProduct.summary} onChange={(e) => updateSelected("summary", e.target.value)} /></label>
             <label data-testid="product-full-content-label">Full Content<textarea data-testid="product-full-content-input" value={selectedProduct.full_content} onChange={(e) => updateSelected("full_content", e.target.value)} /></label>
             <label data-testid="product-deity-title-label">Sacred Association Title<input data-testid="product-deity-title-input" value={selectedProduct.deity_title || ""} onChange={(e) => updateSelected("deity_title", e.target.value)} /></label>
+            <label data-testid="product-detail-badge-label">Detail Page Badge Text<input data-testid="product-detail-badge-input" value={selectedProduct.detail_badge || ""} onChange={(e) => updateSelected("detail_badge", e.target.value)} /></label>
             <label data-testid="product-deity-content-label">Sacred Association Content<textarea data-testid="product-deity-content-input" value={selectedProduct.deity_content || ""} onChange={(e) => updateSelected("deity_content", e.target.value)} /></label>
             <label data-testid="product-benefits-label">Benefits (one per line)<textarea data-testid="product-benefits-input" value={(selectedProduct.benefits || []).join("\n")} onChange={(e) => updateSelected("benefits", e.target.value.split("\n").filter(Boolean))} /></label>
             <label data-testid="product-alignment-label">Layout Alignment
