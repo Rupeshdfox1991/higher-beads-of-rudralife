@@ -62,27 +62,29 @@ const normalizeRichTextTags = (text = "") => String(text || "")
 
 const cleanVisualTags = (text = "") => normalizeRichTextTags(text).replace(/\[(?:\/?)(?:red|gold|bold|mark)\]/gi, "");
 
+const renderTextWithBreaks = (text = "", keyPrefix = "plain") => String(text).split(/(\n+)/).map((part, index) => {
+  if (/^\n+$/.test(part)) {
+    return Array.from({ length: part.length }).map((_, breakIndex) => <br key={`${keyPrefix}-br-${index}-${breakIndex}`} />);
+  }
+  return <Fragment key={`${keyPrefix}-txt-${index}`}>{part}</Fragment>;
+});
+
 const renderRichText = (text = "") => {
-  const parts = normalizeRichTextTags(text).split(/(\n+)/);
-  return parts.map((part, partIndex) => {
-    if (/^\n+$/.test(part)) {
-      return Array.from({ length: part.length }).map((_, breakIndex) => <br key={`br-${partIndex}-${breakIndex}`} />);
-    }
-    const nodes = [];
-    const pattern = /\[red\]([\s\S]*?)\[\/red\]|\[gold\]([\s\S]*?)\[\/gold\]|\[bold\]([\s\S]*?)\[\/bold\]|\[mark\]([\s\S]*?)\[\/mark\]/gi;
-    let lastIndex = 0;
-    let match;
-    while ((match = pattern.exec(part)) !== null) {
-      if (match.index > lastIndex) nodes.push(part.slice(lastIndex, match.index));
-      if (match[1]) nodes.push(<span className="text-red" key={`r-${partIndex}-${match.index}`}>{renderRichText(match[1])}</span>);
-      if (match[2]) nodes.push(<span className="text-gold" key={`g-${partIndex}-${match.index}`}>{renderRichText(match[2])}</span>);
-      if (match[3]) nodes.push(<strong key={`b-${partIndex}-${match.index}`}>{renderRichText(match[3])}</strong>);
-      if (match[4]) nodes.push(<mark key={`m-${partIndex}-${match.index}`}>{renderRichText(match[4])}</mark>);
-      lastIndex = pattern.lastIndex;
-    }
-    if (lastIndex < part.length) nodes.push(part.slice(lastIndex));
-    return <Fragment key={`txt-${partIndex}`}>{nodes}</Fragment>;
-  });
+  const normalizedText = normalizeRichTextTags(text);
+  const nodes = [];
+  const pattern = /\[red\]([\s\S]*?)\[\/red\]|\[gold\]([\s\S]*?)\[\/gold\]|\[bold\]([\s\S]*?)\[\/bold\]|\[mark\]([\s\S]*?)\[\/mark\]/gi;
+  let lastIndex = 0;
+  let match;
+  while ((match = pattern.exec(normalizedText)) !== null) {
+    if (match.index > lastIndex) nodes.push(renderTextWithBreaks(normalizedText.slice(lastIndex, match.index), `plain-${match.index}`));
+    if (match[1]) nodes.push(<span className="text-red" key={`r-${match.index}`}>{renderRichText(match[1])}</span>);
+    if (match[2]) nodes.push(<span className="text-gold" key={`g-${match.index}`}>{renderRichText(match[2])}</span>);
+    if (match[3]) nodes.push(<strong className="text-bold" key={`b-${match.index}`}>{renderRichText(match[3])}</strong>);
+    if (match[4]) nodes.push(<mark key={`m-${match.index}`}>{renderRichText(match[4])}</mark>);
+    lastIndex = pattern.lastIndex;
+  }
+  if (lastIndex < normalizedText.length) nodes.push(renderTextWithBreaks(normalizedText.slice(lastIndex), `plain-end-${lastIndex}`));
+  return nodes;
 };
 
 const renderPointLines = (value = "") => value.split("\n").map((line) => line.trim()).filter(Boolean);
