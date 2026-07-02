@@ -350,7 +350,7 @@ const ProductDetailPage = () => {
         )}
       </main>
       <Footer settings={site.settings} />
-      <a className="floating-whatsapp" data-testid="floating-whatsapp-button" href={whatsappLink(site.settings?.whatsapp_number)} target="_blank" rel="noreferrer">☘ WhatsApp</a>
+      {/* <a className="floating-whatsapp" data-testid="floating-whatsapp-button" href={whatsappLink(site.settings?.whatsapp_number)} target="_blank" rel="noreferrer">☘ WhatsApp</a> */}
       <InquiryModal product={inquiryProduct} settings={site.settings} onClose={() => setInquiryProduct(null)} />
     </div>
   );
@@ -379,7 +379,7 @@ const Footer = ({ settings }) => (
           <a href={settings?.youtube} data-testid="footer-youtube-link" target="_blank" rel="noreferrer"><Youtube size={19} /></a>
           <a href={settings?.instagram} data-testid="footer-instagram-link" target="_blank" rel="noreferrer"><Instagram size={19} /></a>
         </div>
-        <a className="footer-whatsapp" data-testid="footer-whatsapp-button" href={whatsappLink(settings?.whatsapp_number)} target="_blank" rel="noreferrer">WhatsApp Contact</a>
+        {/* <a className="footer-whatsapp" data-testid="footer-whatsapp-button" href={whatsappLink(settings?.whatsapp_number)} target="_blank" rel="noreferrer">WhatsApp Contact</a> */}
       </div>
     </div>
   </footer>
@@ -412,7 +412,7 @@ const Home = () => {
         ))}
       </main>
       <Footer settings={site.settings} />
-      <a className="floating-whatsapp" data-testid="floating-whatsapp-button" href={whatsappLink(site.settings?.whatsapp_number)} target="_blank" rel="noreferrer">☘ WhatsApp</a>
+      {/* <a className="floating-whatsapp" data-testid="floating-whatsapp-button" href={whatsappLink(site.settings?.whatsapp_number)} target="_blank" rel="noreferrer">☘ WhatsApp</a> */}
       <InquiryModal product={inquiryProduct} settings={site.settings} onClose={() => setInquiryProduct(null)} />
     </div>
   );
